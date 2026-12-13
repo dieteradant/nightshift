@@ -350,6 +350,14 @@ p {
   justify-content: space-between;
   font-size: 14px;
 }
+#sourceLink {
+  display: block;
+  margin-top: 12px;
+  color: var(--a);
+  font-size: 13px;
+  text-align: center;
+  text-underline-offset: 3px;
+}
 section button {
   width: 100%;
   padding: 13px;

@@ -1,5 +1,7 @@
 # Nightshift
 
+**[Play Nightshift in your browser](https://dieteradant.github.io/nightshift/)**
+
 Nightshift is an open-world driving game set in New York City. Start a courier shift in Times Square, jump the hills in Central Park, or cross the Brooklyn Bridge and explore on foot. Play solo or share a keyboard in local split-screen.
 
 ![Nightshift gameplay on Broadway with the first courier pickup, street traffic and light from the billboards](docs/broadway.png)
@@ -666,6 +668,8 @@ WebGL 2 renders the buildings as depth-tested, stepped meshes with lit façades,
 Sixteen 3D displays around Times Square cycle through seven animated designs. Each sequence uses seven frames with interpolation and staggered transitions. The same frames light the glass below each screen, reflect across passing cars and produce a textured reflection on the pavement. Headlights and brake lights shine onto the street through a grain pattern fixed to the asphalt. Traffic and patrol cars also show when they brake. The reflections are simulated. The displays and their light pause with the game. See scripts/billboards.mjs for extraction and src/billboards.js for playback and lighting.
 
 ## Develop
+
+[GitHub Pages](https://dieteradant.github.io/nightshift/) updates automatically from `main` via the [Pages workflow](.github/workflows/pages.yml). It builds the game with relative asset paths and excludes local aerial textures.
 
 ```sh
 npm test
