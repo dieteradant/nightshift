@@ -1,0 +1,224 @@
+.nighthead {
+  position: relative;
+  overflow: hidden;
+  padding: 15px 20px;
+  border: 1px solid #ffffff29;
+  background: linear-gradient(112deg, #15283b, #070c1e);
+  border-radius: 12px;
+}
+.nighthead div {
+  position: relative;
+}
+.nighthead small,
+.lights-receipt small {
+  color: var(--ink);
+}
+.nighthead .nightline {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 68%;
+  mask-image: linear-gradient(to right, transparent, #000 38%);
+}
+#dispatch .nighthead h2 {
+  font-size: 44px;
+  line-height: 1.04;
+}
+.city-story > p {
+  font-size: 15px;
+  margin: 12px 0;
+}
+.nightcards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.nightcards article {
+  padding: 15px;
+  border: 1px solid #ffffff21;
+  border-top: 3px solid var(--team);
+  background: #070f1dcc;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.nightcards article > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.nightcards svg {
+  width: 24px;
+}
+.nightcards h3 {
+  margin: 0;
+  font: italic 800 30px/0.98 'Barlow Condensed';
+  text-transform: uppercase;
+}
+.nightcards strong {
+  font-size: 14px;
+  color: var(--team);
+}
+.nightcards p {
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 2px 0 9px;
+  flex: 1;
+}
+#dispatch .nightcards small {
+  font-weight: 700;
+  color: var(--team);
+  letter-spacing: 0.07em;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+#dispatch .nightcards .stamps button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #ffffff2b;
+  border-radius: 0;
+  font-size: 14px;
+}
+#dispatch .stamps button:hover {
+  color: var(--team);
+}
+.stamps {
+  margin-bottom: 5px;
+}
+.stamps b {
+  color: var(--team);
+}
+#dispatch .nightcards .go {
+  margin: 5px 0 0;
+  font-size: 15px;
+  padding: 12px 4px;
+  background: var(--team);
+  color: #061425;
+}
+#dispatch .nightcards .go:disabled {
+  background: #203045;
+  color: #ccd8e7;
+}
+#dispatch .lights-receipt .nightline {
+  display: block;
+  width: 100%;
+  max-height: 72px;
+  margin: 0 auto 15px;
+}
+#lightPanel {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  background: #0a1322ef;
+  position: relative;
+  overflow: hidden;
+  margin-top: 7px;
+  padding: 10px 12px;
+  border: 1px solid var(--tone);
+  border-radius: 8px;
+}
+#lightPanel strong {
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+#lightPanel:disabled {
+  cursor: default;
+}
+#lightPanel:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--tone);
+  transform-origin: left;
+  transform: scaleX(var(--fill));
+}
+@media (max-width: 720px) {
+  .nightcards {
+    grid-template-columns: 1fr;
+  }
+  .nighthead .nightline {
+    width: 62%;
+    mask-image: linear-gradient(to right, transparent, #000 65%);
+  }
+  #dispatch .nighthead h2 {
+    font-size: 36px;
+  }
+  #dispatch .turf-switch button {
+    font-size: 13px;
+    flex: 1;
+    padding: 7px 3px;
+    line-height: 1.1;
+  }
+  #dispatch .nightcards .stamps button {
+    min-height: 40px;
+  }
+  #lightPanel {
+    padding: 10px 8px;
+    gap: 7px;
+    font-size: 13px;
+  }
+}
+#dispatch .city-story > p {
+  margin: 12px 0 15px;
+}
+#dispatch .nightcards p {
+  margin: 4px 0 9px;
+}
+#dispatch .city-link {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 6px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #58ffda;
+  border-color: #58ffda4a;
+  background: #103033;
+}
+#dispatch .city-link:hover {
+  border-color: var(--a);
+}
+#switchGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 42px);
+  gap: 5px;
+  margin-top: 5px;
+}
+#switchGrid button {
+  min-height: 37px;
+  color: #dabfff;
+  font-weight: 700;
+  font-size: 16px;
+  background: #0b1528f0;
+  border-color: #be97ff88;
+}
+#switchGrid button[aria-pressed='true'] {
+  color: #10202e;
+  background: #ffdd85;
+  border-color: #fff1cf;
+}
+#switchGrid button:disabled {
+  color: #54f5d6;
+  background: #0c3534ed;
+  border-color: #59ffdb68;
+  cursor: default;
+}
+@media (max-height: 510px) {
+  #switchGrid {
+    grid-template-columns: repeat(3, 36px);
+    gap: 3px;
+  }
+  #switchGrid button {
+    min-height: 29px;
+  }
+}

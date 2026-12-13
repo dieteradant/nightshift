@@ -1,0 +1,190 @@
+#taxiMenu {
+  color: #ffcb54;
+  background: #251e14;
+  border-color: #ffcb5466;
+}
+#taxi {
+  --gold: #ffcb54;
+  width: min(458px, 94vw);
+  max-height: 94dvh;
+  padding: 25px;
+  border: 1px solid #ffffff36;
+  border-radius: 20px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 75% 0%, #293954, transparent 58%), #0b1321;
+  box-shadow: 0 24px 96px #000b;
+}
+#taxi,
+#taxi * {
+  touch-action: pan-y;
+}
+#taxi::backdrop {
+  background: #050a14ad;
+  backdrop-filter: blur(8px);
+}
+#taxi small {
+  color: var(--gold);
+}
+#taxi h2 {
+  font-size: clamp(31px, 8.5vw, 44px);
+  line-height: 1;
+  margin-top: 5px;
+}
+.cab-top,
+.cab-total,
+#taxi .fare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cab-top {
+  padding: 10px 0 17px;
+  position: relative;
+}
+.cab-top > svg {
+  width: 37%;
+  margin-right: 38px;
+  transform: rotate(-5deg);
+}
+.cab-top:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  background: repeating-conic-gradient(var(--gold) 0% 25%, transparent 25% 50%)
+    0/8px 8px;
+  mask-image: linear-gradient(to right, #000 20%, transparent);
+}
+#taxi button {
+  font-weight: bold;
+  width: 100%;
+  margin-top: 9px;
+  min-height: 44px;
+}
+#taxi [data-cab='close'] {
+  position: absolute;
+  right: -9px;
+  top: -17px;
+  width: 36px;
+  min-height: 36px;
+  background: transparent;
+  border: 0;
+}
+#taxi p {
+  font-size: 15px;
+  margin: 15px 0 18px;
+}
+#taxi .fare {
+  gap: 14px;
+  text-align: left;
+  background: #182538b3;
+  padding: 12px 15px;
+  border: 1px solid #ffffff29;
+  border-radius: 12px;
+}
+#taxi .fare:is(button):is(:hover, :focus-visible) {
+  background: #2c2d2b;
+  border-color: var(--gold);
+}
+#taxi .fare i {
+  font: italic 800 24px 'Barlow Condensed';
+  color: #a7b9d1;
+  border-right: 1px solid #ffffff30;
+  padding-right: 14px;
+}
+#taxi .fare b {
+  font-size: 18px;
+}
+#taxi .fare strong {
+  font: italic 800 25px 'Barlow Condensed';
+  color: var(--gold);
+  text-align: right;
+  margin-left: auto;
+  white-space: nowrap;
+}
+#taxi .fare span span,
+#taxi strong span {
+  display: block;
+  color: #becde0;
+  font: 500 14px Barlow;
+  margin-top: 2px;
+}
+#taxi [data-cab='resume'] {
+  background: var(--gold);
+  color: #08121f;
+  margin-top: 18px;
+}
+.cab-total {
+  margin-top: 20px;
+  font-size: 15px;
+}
+#hud.on-duty #objective {
+  --a: #ffcb54;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.on-duty #objective svg:first-child,
+#objective #taxiIcon {
+  display: none;
+}
+.on-duty #objective #taxiIcon {
+  display: block;
+}
+@media (max-width: 520px) {
+  #taxi {
+    padding: 18px;
+  }
+  #taxi .fare {
+    padding: 12px;
+    gap: 8px;
+  }
+  #taxi .fare i {
+    display: none;
+  }
+  #taxi .fare b {
+    font-size: 16px;
+  }
+  .cab-top > svg {
+    width: 31%;
+    margin-right: 30px;
+  }
+  #hud.on-duty #objective {
+    max-width: 65vw;
+  }
+  #hud.on-duty #objective #taxiIcon {
+    display: none;
+  }
+}
+.on-duty footer span:last-child {
+  display: none;
+}
+@media (min-width: 856px) and (max-width: 1090px) {
+  footer #cabHint + span {
+    display: none;
+  }
+}
+.cab-tabs {
+  display: flex;
+  margin-top: 16px;
+  padding: 4px;
+  background: #070e19;
+  border-radius: 12px;
+}
+#taxi .cab-tabs button {
+  margin: 0;
+  background: transparent;
+  border: 0;
+  color: #b6c6dc;
+  border-radius: 9px;
+}
+#taxi .cab-tabs [aria-pressed='true'] {
+  background: var(--gold);
+  color: #091328;
+}
+#taxi .fare:disabled {
+  opacity: 0.6;
+}
+#taxi .fare > b {
+  margin-right: auto;
+}

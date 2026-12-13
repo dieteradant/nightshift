@@ -1,0 +1,225 @@
+.boost-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+#dispatch .boost-list button {
+  display: block;
+  text-align: left;
+  justify-items: stretch;
+  overflow: hidden;
+  padding: 0;
+  background: #09121e;
+  border: 1px solid #ffffff25;
+  border-radius: 12px;
+}
+#dispatch .boost-list button:is(:hover, :focus-visible) {
+  border-color: var(--buyer);
+  background: #142132;
+}
+.raid-art,
+.raid-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.raid-art {
+  height: 141px;
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  justify-content: space-between;
+  background:
+    linear-gradient(15deg, #060d18 4%, transparent 80%),
+    linear-gradient(
+      108deg,
+      transparent 58%,
+      #ffffff19 58% 59%,
+      transparent 59% 91%,
+      #ffffff19 91% 92%,
+      transparent 92%
+    ),
+    radial-gradient(
+      circle at 74% 60%,
+      color-mix(in srgb, var(--seller) 44%, #132036),
+      #162537 65%
+    );
+}
+.raid-art canvas {
+  position: absolute;
+  width: 86px;
+  right: 2%;
+  top: 5%;
+  filter: drop-shadow(3px 4px 4px #010811);
+}
+.raid-art > span {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--buyer);
+  font-weight: bold;
+  text-shadow: 0 1px 5px #000;
+}
+.raid-art svg,
+#dispatch .boost-receipt svg {
+  stroke: none;
+  width: 24px;
+}
+.raid-art > b {
+  position: relative;
+  font: italic 800 29px/1 'Barlow Condensed';
+  text-transform: uppercase;
+  text-shadow: 0 2px 6px #000;
+}
+.raid-info {
+  padding: 14px 15px;
+  gap: 6px;
+  color: #c0ccda;
+  font-size: 14px;
+}
+#dispatch .raid-info small {
+  color: white;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  margin-bottom: 4px;
+}
+.raid-info strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--buyer);
+  font: italic 800 26px 'Barlow Condensed';
+  border-top: 1px solid #ffffff1a;
+  padding-top: 10px;
+  margin-top: 8px;
+}
+.raid-info strong span {
+  font: 700 14px Barlow;
+}
+#dispatch .boost-help {
+  color: #b9c9d9;
+}
+#dispatch .boost-receipt svg {
+  margin: 20px auto 10px;
+  width: 50px;
+}
+#boostStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  border-radius: 7px;
+  background: #06121deb;
+  padding: 7px 12px;
+  color: var(--tone);
+  font: bold 14px Barlow;
+}
+#boostStatus > span:last-child {
+  width: 50px;
+  height: 4px;
+  background: #ffffff30;
+}
+#boostFill {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  transform-origin: left;
+}
+#objective #boostLogo {
+  display: none;
+}
+#hud.boosting-car #objective {
+  --a: var(--buyer);
+  cursor: pointer;
+  pointer-events: auto;
+}
+#hud.boosting-car #objective > svg:first-child {
+  display: none;
+}
+#hud.boosting-car #objective #boostLogo {
+  display: block;
+}
+#objective #boostLogo svg {
+  display: block;
+  stroke: none;
+}
+@media (max-width: 680px) {
+  #dispatch nav {
+    gap: 18px;
+  }
+  #dispatch nav button {
+    font-size: 14px;
+  }
+  .boost-list {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  #dispatch .boost-list button {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: stretch;
+  }
+  .raid-art > span {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .raid-art {
+    height: auto;
+    width: 100%;
+    padding: 11px;
+  }
+  .raid-art > b {
+    font-size: 22px;
+  }
+  .raid-art canvas {
+    width: 53px;
+    top: 21%;
+    right: 10%;
+  }
+  .raid-info {
+    padding: 11px;
+    width: 100%;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .raid-info strong {
+    margin-top: 5px;
+    padding-top: 5px;
+    font-size: 22px;
+  }
+  .raid-info strong span {
+    font-size: 13px;
+  }
+  #hud.boosting-car #objective {
+    max-width: calc(100vw - 120px);
+  }
+  #hud.boosting-car #objective #boostLogo {
+    display: none;
+  }
+  #hud.boosting-car #task {
+    font-size: 13px;
+  }
+  #boostStatus {
+    font-size: 12px;
+    padding: 6px 8px;
+    max-width: calc(100vw - 190px);
+    text-align: left;
+  }
+  #boostStatus > span:last-child {
+    width: 27px;
+  }
+}
+
+.boosting-car footer > span:last-child {
+  display: none;
+}
+@media (min-width: 1151px) and (max-width: 1380px) {
+  #hud:not(.boosting-car) footer > #cabHint + span {
+    display: none;
+  }
+  #hud footer {
+    gap: 11px;
+  }
+}

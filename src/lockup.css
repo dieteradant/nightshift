@@ -1,0 +1,97 @@
+#shop [data-service='garage'] {
+  border-color: #64efcf75;
+  color: #83f5d9;
+  background: #193d43;
+}
+#shop [data-service='garage']:hover {
+  background: #21535a;
+}
+.lot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 14px;
+}
+#shop .lot-grid button {
+  position: relative;
+  padding: 10px 0 12px;
+  width: 100%;
+  border-color: #566272;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    color-mix(in srgb, var(--coat) 19%, #162436),
+    #0b1421 78%
+  );
+}
+#shop .lot-grid button[aria-pressed='true'] {
+  border-color: var(--a);
+  box-shadow: inset 0 0 0 1px var(--a);
+}
+#shop .lot-grid small {
+  justify-self: start;
+  margin-left: 10px;
+}
+.lot-grid canvas,
+.lot-grid em {
+  height: 112px;
+  max-width: 100%;
+}
+.lot-grid em {
+  font: italic 800 46px/112px 'Barlow Condensed';
+  color: #88abbc;
+}
+.lot-grid b {
+  font: italic 800 21px 'Barlow Condensed';
+  text-transform: uppercase;
+}
+.lot-grid span {
+  color: #b9cbda;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.lot-detail {
+  font-size: 15px;
+  font-weight: bold;
+  color: #8bf8de;
+  text-align: center;
+}
+#shop [data-service='forget'] {
+  color: #ffaf99;
+}
+#dispatch .lot-link {
+  align-items: center;
+  color: #e8f5fb;
+  font-size: 14px;
+}
+#dispatch .lot-link div {
+  flex: 1;
+}
+#dispatch .lot-link button {
+  white-space: normal;
+  max-width: 48%;
+}
+#dispatch .lot-link p {
+  color: #b6cadd;
+  font-size: 13px;
+}
+#hud.in-garage #location {
+  display: none;
+}
+#hud.in-garage #condition {
+  display: flex;
+}
+#hud.in-garage #footMode {
+  display: none;
+}
+@media (max-width: 460px) {
+  #shop .lot-grid canvas,
+  #shop .lot-grid em {
+    height: 92px;
+  }
+  #shop .lot-grid em {
+    line-height: 92px;
+  }
+  #shop .lot-grid b {
+    font-size: 17px;
+  }
+}

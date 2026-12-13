@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <meta name="theme-color" content="#090c13" />
+    <title>Nightshift — New York City</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2358ffda' d='M1 28L11 4H20L10 28ZM13 28L23 4H32L22 28Z'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <canvas id="towers" aria-hidden="true"></canvas>
+    <canvas
+      id="city"
+      aria-label="Nightshift, a driving and walking game in Manhattan and Brooklyn"
+    ></canvas>
+    <div id="hud">
+      <header>
+        <h1>
+          <svg viewBox="0 0 42 28">
+            <path d="M0 27 12 1H19L7 27Z" opacity=".45" />
+            <path d="M10 27 22 1H29L17 27Z" opacity=".75" />
+            <path d="M20 27 32 1H41L29 27Z" /></svg
+          >NIGHTSHIFT
+        </h1>
+        <div id="objective">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2 21 7V17L12 22 3 17V7ZM3 7 12 12 21 7M12 12V22M7.5 4.5 16.5 9.5V13"
+            />
+          </svg>
+          <svg id="theftIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 6 5H18L21 11V18H3ZM3 11H21M6 14H9M15 14H18M5 18V21M19 18V21"/></svg>
+          <svg id="bagIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8H21V21H3ZM7 8V5Q7 3 9 3H15Q17 3 17 5V8M3 12L12 15L21 12M12 14V17"/></svg>
+          <svg id="patrolIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 6V12Q21 18 12 22Q3 18 3 12V6ZM7 12H17M12 7V17"/></svg>
+          <svg id="medicIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13H6L9 4L14 21L17 10L20 13H23"/></svg>
+          <svg id="supplyIcon" aria-hidden="true" viewBox="0 0 24 24"></svg>
+          <span id="boostLogo" aria-hidden="true"></span>
+          <svg id="getawayIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19H20V22H4ZM6 19V12A6 6 0 0 1 18 12V19M9 14V12Q9 9 12 9M12 1V3M3 4L5 6M21 4L19 6M1 12H3M21 12H23"/></svg>
+          <svg id="ferryIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 11V5H19V11M10 5V2H14V5M7 18L3 12L12 9L21 12L17 18M12 9V17M2 20Q5 17 9 20Q12 22 15 20Q18 17 22 20"/></svg>
+          <svg id="busIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 18V5Q5 2 9 2H15Q19 2 19 5V18H5ZM5 12H19M5 6H19M7 18V21M17 18V21M8 15H9M15 15H16"/></svg>
+          <svg id="taxiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17V11L6 6H18L21 11V17ZM3 11H21M6 14H8M16 14H18M5 18V20M19 18V20M10 6V3H14V6"/></svg>
+          <svg id="jobLogo" aria-hidden="true" viewBox="0 0 32 26"></svg>
+          <div><small id="run"></small><b id="task"></b></div>
+          <strong id="distance"></strong>
+        </div>
+        <button id="vitals" aria-haspopup="dialog" aria-controls="supplies"></button>
+        <button id="overtime" hidden aria-label="Score and next chip"><strong id="otScore"></strong><b id="otCombo"></b><span id="otGuide"></span></button>
+        <button id="lightPanel" hidden><span id="lightLabel"></span><strong id="lightValue"></strong></button>
+        <div id="switchGrid" hidden role="group" aria-label="Choose junction"></div>
+        <button id="power" hidden><span id="powerIcon"></span><b id="powerName"></b><strong id="powerTime"></strong><kbd>X</kbd></button>
+        <div id="stamina" hidden><span><i></i></span><b id="dashText"></b></div>
+        <div id="crewChoice" hidden role="group" aria-label="Choose a crew to back">
+          <button id="backHome"><kbd>Z</kbd><svg viewBox="0 0 32 26" aria-hidden="true"><path/></svg><span></span><i></i></button>
+          <button id="backAway"><kbd>X</kbd><svg viewBox="0 0 32 26" aria-hidden="true"><path/></svg><span></span><i></i></button>
+        </div>
+        <button id="turfBadge" hidden title="Crew territory (G)"><span id="turfLogo"></span><b id="turfName"></b><span id="turfInfo"></span><kbd>G</kbd></button>
+        <button id="keepBag" hidden><span id="stash"></span><kbd>B</kbd></button>
+        <button id="siren" hidden aria-pressed="false" title="Emergency lights and siren (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20H20M6 17V12A6 6 0 0 1 18 12V17ZM12 1V3M3 4L5 6M21 4L19 6M1 12H3M21 12H23"/></svg><span id="sirenText">Siren</span><kbd>L</kbd></button>
+        <button id="boostStatus" hidden title="Boost run · J"><span id="boostLabel"></span><span><i id="boostFill"></i></span></button>
+        <div id="rivalDrive" hidden><span id="rivalEmblem"></span><span><b id="rivalLabel"></b><small id="rivalRange"></small></span></div>
+        <button id="backupCall" hidden title="Call crew backup (Q)"><span id="helpEmblem"></span><span><b id="helpLabel"></b><small id="helpTeam"></small></span><kbd>Q</kbd></button>
+      </header>
+      <aside>
+        <div class="score">
+          <div id="points"><span id="careerScore"></span><b id="chain"></b></div>
+          <div id="scorePrize"></div>
+          <div class="money"><em>$</em><span id="cash">0</span></div>
+          <div id="stars" aria-label="Police heat"></div>
+        </div>
+        <button id="dispatchButton" aria-label="Open dispatch" title="Dispatch (J)">
+          <svg viewBox="0 0 24 24"><path d="M5 6h14v15H5zM8 6V3h8v3M9 11h6M9 15h4"/></svg>
+        </button>
+        <button id="audio" aria-label="Turn sound on" title="Sound (M)">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9H7L12 5V19L7 15H3Z" />
+            <path id="waves" d="M16 10L21 15M21 10L16 15" />
+          </svg>
+        </button>
+        <button id="pause" aria-label="Pause game" title="Pause (Esc)">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 4H10V20H6ZM14 4H18V20H14Z" stroke="none" />
+          </svg>
+        </button>
+        <button id="station" hidden aria-haspopup="dialog" aria-controls="tuner" title="Car radio (N)"><span id="stationArt"></span><span><b id="stationName"></b><span id="stationTrack"></span></span><kbd>N</kbd></button>
+      </aside>
+      <div id="booking" hidden role="status">
+        <small id="stationNumber"></small>
+        <div><strong>Busted</strong><b id="fine"></b></div>
+        <b id="bookStars"></b><span id="property"></span>
+      </div>
+      <div id="chase" hidden><span id="chaseLabel"></span><b id="chaseTime"></b><div><i id="chaseBar"></i></div><span id="blockWarning" hidden></span></div>
+      <div id="location">
+        <button id="radar" aria-label="Open city map" title="Map (Tab)">
+          <canvas id="mini" width="360" height="360"></canvas><span>N</span>
+        </button>
+        <div><b id="district">Times Square</b><small id="street"></small></div>
+      </div>
+      <div id="speed">
+        <div id="elevation" hidden>
+          <canvas width="218" height="66" id="profile" aria-label="Elevation profile ahead"></canvas>
+          <div>
+            <b id="altitude"></b>
+            <b id="incline" aria-label="Road grade"></b>
+          </div>
+        </div>
+        <button id="condition" aria-label="Car condition and service" hidden>
+          <kbd>R</kbd><svg viewBox="0 0 24 24"><path d="M14 4q2-2 6-1l-4 4 2 2 4-4q1 7-6 7L7 21q-4 2-4-3l9-9q-1-3 2-5Z"/></svg><span></span>
+        </button>
+        <button id="ferryOptions" hidden><kbd>I</kbd><b id="ferryLabel">River ferries</b></button>
+        <button id="busOptions"><kbd>U</kbd>Bus options</button>
+        <div id="wheelActions">
+          <button id="takeCab" hidden><kbd>Z</kbd>Drive train</button>
+          <button id="platform" hidden><kbd>X</kbd><b id="platformLabel">Get off next</b></button>
+          <button id="hitch" hidden><kbd>Z</kbd><b id="hitchAction">Hitch</b></button>
+          <button id="horn" hidden><kbd>Y</kbd>Horn</button>
+          <button id="useCar"><kbd>F</kbd><b id="carAction">Exit car</b></button>
+        </div>
+        <div id="footMode" hidden>On foot</div>
+        <div id="gauge"><span id="digits"></span><small>MPH</small></div>
+        <div id="nitro">
+          <svg viewBox="0 0 18 24">
+            <path d="M10 1H17L11 10H16L4 23L7 13H2Z" />
+          </svg>
+          <div id="cells"></div>
+        </div>
+      </div>
+      <footer>
+        <span><kbd>J</kbd> Dispatch</span>
+        <span><kbd>WASD</kbd><span id="moveHint">Drive</span></span>
+        <span id="exitHint"><kbd>F</kbd> Exit car</span>
+        <span id="brakeHint"><kbd>Space</kbd> Handbrake</span>
+        <span><kbd>Shift</kbd><span id="boostHint">Nitro</span></span><span><kbd>Tab</kbd> Map</span
+        ><span id="cabHint"><kbd>T</kbd> Taxi</span><span><kbd>C</kbd> <span id="parkHint">Central Park</span></span>
+      </footer>
+      <div id="touch">
+        <div>
+          <button data-key="left">←</button><button data-key="right">→</button>
+        </div>
+        <div>
+          <button data-key="boost">N₂O</button
+          ><button data-key="brake">P</button><button data-key="down">↓</button
+          ><button data-key="up">↑</button>
+        </div>
+      </div>
+      <select id="train" hidden aria-label="Subway destination">
+        <option selected disabled>Choose train · Local or express</option>
+        <optgroup id="localTrains" label="Night Mail · Walk between cars"></optgroup>
+        <optgroup id="cabTrains" label="Drive a train · Paid service"></optgroup>
+        <optgroup id="expressTrains" label="Express · Direct to station"></optgroup>
+      </select>
+      <button id="cabLine" aria-label="View route and choose last stop" hidden></button>
+      <div id="cabDash" hidden>
+        <div class="cab-readouts">
+          <div><small>MPH</small><strong id="cabSpeed"></strong></div>
+          <div><small id="cabRangeLabel">To stop</small><strong id="cabRange"></strong></div>
+          <div><small id="cabTimerLabel">On time</small><strong id="cabTimer"></strong></div>
+        </div>
+        <div class="cab-track"><i></i><b></b></div>
+        <div class="cab-instruction"><b id="cabPrompt"></b><span id="cabIncome"></span></div>
+      </div>
+      <div id="cabHelp"><kbd>W</kbd> Accelerate <kbd>S</kbd> Brake <kbd>F</kbd> Doors <kbd>Tab</kbd> Stops</div>
+      <div id="railHelp"><kbd>WASD</kbd> Walk <kbd>Shift</kbd> Sprint <kbd>F</kbd> Handoff <kbd>Tab</kbd> Stops</div>
+      <div id="jumpHud" hidden>
+        <div><b id="jumpName"></b><span id="jumpRange"></span></div>
+        <strong id="jumpInfo" role="status"></strong>
+        <div class="jump-track"><i></i></div>
+      </div>
+      <div id="message" role="status"></div>
+    </div>
+    <div id="menu" hidden>
+      <section>
+        <div>
+          <small>Nightshift &nbsp; / &nbsp; New York City</small>
+          <h2 id="menuTitle">Paused</h2>
+          <p id="subtitle"></p>
+          <div id="railStops" hidden></div>
+          <div id="help">
+            <div>Drive or walk <b>WASD / Arrows</b></div>
+            <div>Use car, door or pier <b>F</b></div>
+            <div>Handbrake <b>Space</b></div>
+            <div>Nitro or sprint <b>Shift</b></div>
+            <div>Sound <b>M</b></div>
+            <div>Map <b>Tab</b></div>
+            <div>Pause <b>Esc</b></div>
+          </div>
+          <div id="pauseActions">
+            <button id="resume">Resume</button>
+            <button id="openSaves">Saved shifts · K</button>
+          </div>
+          <button id="dispatchMenu">Dispatch · Jobs &amp; garage &nbsp; J</button>
+          <div id="playOptions">
+            <button id="duoMenu">Two players · 2</button>
+            <button id="reelMenu">Reels &amp; jumps · V</button>
+          </div>
+          <button id="phoneMenu">Street phones · P</button>
+          <div class="transit">
+            <button id="shuttleMenu">Night bus · U</button>
+            <button id="ferryMenu">River ferries · I</button>
+          </div>
+          <button id="taxiMenu">Taxi stands · T</button>
+          <select id="destinations" aria-label="Explore the city">
+            <option selected disabled>Explore NYC · Neighborhoods &amp; piers</option>
+          </select>
+          <button id="park">Explore Central Park</button>
+          <select id="stops" aria-label="Visit a Central Park landmark">
+            <option selected disabled>Central Park landmarks</option>
+          </select>
+          <button id="restart">Restart shift</button>
+        </div>
+        <canvas
+          id="big"
+          width="486"
+          height="720"
+          aria-label="City map and current route"
+        ></canvas>
+      </section>
+    </div>
+    <dialog id="shiftBook" aria-labelledby="book-title"></dialog>
+    <dialog id="reels" aria-labelledby="reel-title"></dialog>
+    <dialog id="tuner" aria-label="FM tuner"></dialog>
+    <dialog id="offers" aria-labelledby="offer-title"></dialog>
+    <dialog id="phones" aria-labelledby="phone-title"></dialog>
+    <dialog id="shuttle" aria-labelledby="bus-title"></dialog>
+    <dialog id="taxi" aria-labelledby="cab-title"></dialog>
+    <dialog id="supplies" aria-label="Driver status"></dialog>
+    <dialog id="shop" aria-label="Motor Works"></dialog>
+    <div id="dispatch" role="dialog" aria-modal="true" aria-label="Dispatch" hidden></div>
+    <div id="loading">NIGHTSHIFT</div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

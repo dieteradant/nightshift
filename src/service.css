@@ -1,0 +1,204 @@
+#condition {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 7px 0 0 auto;
+  min-height: 34px;
+  padding: 4px 11px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  border-radius: 8px;
+  background: #081421e8;
+  color: var(--tone);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#condition svg {
+  width: 17px;
+}
+#condition kbd {
+  font-size: 10px;
+}
+#condition:disabled {
+  cursor: default;
+}
+#condition:disabled kbd {
+  display: none;
+}
+#shop {
+  width: min(440px, 96vw);
+  padding: 24px;
+  color: white;
+  background: linear-gradient(145deg, #172536, #0a121e 76%);
+  border: 1px solid #ffffff36;
+  border-radius: 20px;
+  box-shadow: 0 25px 95px #000b;
+  max-height: 94dvh;
+}
+#shop,
+#shop * {
+  touch-action: pan-y;
+}
+#shop::backdrop {
+  background: #010810ba;
+  backdrop-filter: blur(10px);
+}
+#shop small {
+  color: #ffbd60;
+  font: 700 11px Barlow;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.shop-head,
+.shop-paint,
+.swatches,
+.inspection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shop-head h2 {
+  font-size: 36px;
+  line-height: 1;
+  margin-top: 3px;
+}
+.shop-head strong {
+  font: italic 800 24px 'Barlow Condensed';
+  margin-left: auto;
+  color: var(--a);
+}
+#shop button {
+  font-weight: 700;
+  min-height: 43px;
+  min-width: 40px;
+}
+#shop button:disabled {
+  color: #b4c6d18a;
+  border-color: #ffffff21;
+  cursor: default;
+}
+#shop button.primary:enabled {
+  background: #ffbd60;
+  color: #131623;
+}
+#shop button.primary:enabled:hover {
+  background: #ffd293;
+}
+#shop > button {
+  width: 100%;
+  margin-top: 9px;
+}
+.inspection {
+  margin: 18px 0 13px;
+  border: 1px solid #aeb8cc33;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(66.5deg, transparent 0 17px, #8db5df09 17px 19px),
+    radial-gradient(ellipse at 29% 56%, #385061, #0b1524 68%);
+  overflow: hidden;
+  gap: 0;
+}
+.inspection canvas {
+  width: 55%;
+  height: auto;
+}
+.inspection > div {
+  flex: 1;
+  padding: 12px 12px 12px 0;
+}
+.inspection b {
+  display: block;
+  font: italic 800 44px/1 'Barlow Condensed';
+}
+.inspection span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e3eaf3;
+}
+.health {
+  height: 6px;
+  border-radius: 4px;
+  background: #ffffff20;
+  margin: 9px 0 4px;
+  overflow: hidden;
+}
+.health i {
+  background: #ffbd60;
+  display: block;
+  height: 100%;
+}
+#shop p {
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.shop-paint {
+  margin: 18px 0 9px;
+  border-top: 1px solid #ffffff26;
+  padding-top: 16px;
+}
+.swatches {
+  gap: 4px;
+  margin: 6px 0 8px;
+}
+#shop .swatches button {
+  border: 2px solid transparent;
+  min-width: 0;
+  flex: 1;
+  background: var(--swatch);
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 4px #0e1621;
+}
+#shop .swatches button[aria-pressed='true'] {
+  border-color: white;
+  transform: translateY(-3px);
+}
+#shop .swatches button:hover {
+  border-color: var(--a);
+}
+@media (pointer: coarse) {
+  #condition kbd {
+    display: none;
+  }
+  #condition {
+    min-height: 40px;
+  }
+}
+@media (max-width: 480px) {
+  #shop {
+    padding: 16px;
+  }
+  .shop-head h2 {
+    font-size: 30px;
+  }
+  .shop-head {
+    gap: 7px;
+  }
+}
+@media (max-height: 505px) {
+  #condition {
+    position: absolute;
+    bottom: 0;
+    right: calc(100% + 6px);
+    white-space: nowrap;
+    min-height: 34px;
+  }
+}
+.escape-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 8px;
+  padding: 8px 10px;
+  background: #ffb75a12;
+  border-radius: 6px;
+  color: #ffd9a1;
+  font-weight: 700;
+}
+.escape-strip strong {
+  color: #ffbd60;
+}
+#shop .swatches button:disabled {
+  opacity: 0.3;
+}

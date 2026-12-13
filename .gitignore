@@ -1,0 +1,21 @@
+node_modules/
+.cache/
+dist/
+.DS_Store
+.env
+.env.*
+*.log
+*.local
+__pycache__/
+.venv/
+*.geojson
+*.tif
+*.mov
+
+# Local texture extractions and builds can contain third-party footage.
+public/aerial/
+Nightshift.html
+/Nightshift*.png
+/Nightshift*.jpg
+/Nightshift*.mp4
+/Nightshift*.mp3

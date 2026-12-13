@@ -1,0 +1,90 @@
+#booking {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--margin) + 32px);
+  transform: translateX(-50%);
+  width: min(298px, 80vw);
+  background: linear-gradient(112deg, #0d213af7, #05101bf7 70%);
+  border: 1px solid #bbd9ff4f;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px #02091388;
+  padding: 15px 19px 13px;
+  pointer-events: none;
+  overflow: hidden;
+}
+#booking:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    #ff525c 0 49.5%,
+    transparent 49.5% 50.5%,
+    #459bff 50.5%
+  );
+}
+#booking small {
+  color: #abdfff;
+  letter-spacing: 0.11em;
+  font: 700 11px Barlow;
+  text-transform: uppercase;
+}
+#booking div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 3px 0 7px;
+}
+#booking strong {
+  font: italic 800 36px/0.96 'Barlow Condensed';
+  text-transform: uppercase;
+}
+#booking #fine {
+  color: #ff826f;
+  font: italic 800 28px 'Barlow Condensed';
+}
+#booking #bookStars {
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #ffca62;
+}
+#booking #property {
+  font: 600 14px Barlow;
+  display: block;
+  margin-top: 8px;
+  color: #d4e5f7;
+}
+#hud:has(#booking:not([hidden])) #message {
+  display: none;
+}
+#supplies [data-kind='amnesty'] {
+  background: #102942;
+  border-color: #66cdff99;
+}
+@media (max-width: 930px) {
+  #booking {
+    top: 24%;
+    padding: 11px 15px 10px;
+    width: min(254px, 75vw);
+  }
+  #booking strong {
+    font-size: 28px;
+  }
+  #booking #property {
+    margin-top: 4px;
+  }
+}
+@media (max-height: 520px) {
+  #booking {
+    top: 12px;
+    max-width: 224px;
+  }
+  #booking #property,
+  #booking #bookStars {
+    display: none;
+  }
+}
+#hud.getaway #objective:has(#supplyIcon:not(:empty)) #getawayIcon {
+  display: none;
+}

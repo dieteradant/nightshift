@@ -1,0 +1,114 @@
+#objective #theftIcon,
+#objective #bagIcon,
+#hud.street-call #objective > svg:first-child,
+#hud.street-call #turfBadge {
+  display: none;
+}
+#hud.street-call #objective {
+  --a: #ff906e;
+}
+#hud.carrying #objective {
+  --a: #58ffda;
+}
+#hud.street-call.auto-call #objective #theftIcon,
+#hud.street-call:not(.auto-call) #objective #bagIcon {
+  display: block;
+  color: var(--a);
+  stroke: currentColor;
+}
+#keepBag {
+  display: flex;
+  align-items: center;
+  margin-top: 7px;
+  gap: 12px;
+  padding: 8px 11px;
+  color: #ffbe72;
+  font-weight: 700;
+  font-size: 15px;
+  background: #1a1415ee;
+  border: 1px solid #ffbc5766;
+  border-radius: 8px;
+}
+#keepBag:hover {
+  background: #453323;
+}
+@media (max-width: 680px) {
+  #hud.street-call #objective {
+    max-width: calc(100vw - 120px);
+  }
+  #hud.street-call.auto-call #objective #theftIcon,
+  #hud.street-call:not(.auto-call) #objective #bagIcon {
+    display: none;
+  }
+  #hud.street-call #task {
+    font-size: 13px;
+  }
+  #hud.street-call #run {
+    letter-spacing: 0.045em;
+  }
+}
+@media (pointer: coarse) {
+  #keepBag kbd {
+    display: none;
+  }
+  #keepBag {
+    min-height: 42px;
+  }
+  #hud.street-call.walking #touch [data-key='brake'] {
+    color: #ffcb78;
+    font-size: 15px;
+    min-width: 49px;
+    font-weight: 700;
+  }
+}
+
+#wheelActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+#wheelActions #useCar {
+  margin-left: 0;
+}
+#horn {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  color: #ffcf77;
+  background: #101521ed;
+  border-color: #ffc45a9a;
+  font-weight: 700;
+}
+#horn:active {
+  background: #654116;
+}
+@media (pointer: coarse) {
+  #horn kbd {
+    display: none;
+  }
+  #horn {
+    min-height: 44px;
+  }
+}
+#hud.street-call.extract:not(.auto-call) #objective #bagIcon {
+  display: none;
+}
+@media (min-width: 681px) {
+  #hud.street-call.extract #objective #medicIcon {
+    display: block;
+    color: var(--a);
+    stroke: currentColor;
+  }
+}
+#hud.extract #touch [data-key='boost'] {
+  display: none;
+}
+#horn.report {
+  color: #98d6ff;
+  background: #10233aee;
+  border-color: #64baffbb;
+}

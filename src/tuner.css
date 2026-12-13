@@ -1,0 +1,339 @@
+#station {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  display: flex;
+  text-align: left;
+  gap: 8px;
+  width: 194px;
+  height: 48px;
+  padding: 6px 9px;
+  background: #091323ed;
+  border-color: #ffffff32;
+  box-shadow: 0 6px 14px #0003;
+}
+#station:hover,
+#station:focus-visible {
+  border-color: var(--fm);
+}
+#station b,
+#stationTrack {
+  display: block;
+}
+#station b {
+  color: var(--fm);
+  font-size: 13px;
+  font-weight: 700;
+}
+#stationTrack {
+  font-size: 12px;
+}
+#station kbd {
+  margin-left: auto;
+}
+#station .sleeve {
+  width: 31px;
+  display: block;
+  color: var(--fm);
+  fill: currentColor;
+  stroke: none;
+}
+#hud:has(#chase:not([hidden])) #station {
+  top: calc(100% + 96px);
+}
+#hud:has(#scorePrize:not(:empty)) #station {
+  top: calc(100% + 49px);
+}
+#hud:has(#chase:not([hidden])):has(#scorePrize:not(:empty)) #station {
+  top: calc(100% + 96px);
+}
+#dispatch .open-tuner {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  padding: 10px 15px;
+  background: #0c1323f5;
+  border: 1px solid #ffc277aa;
+  font-weight: 700;
+  color: #ffda92;
+}
+#dispatch .open-tuner:hover {
+  background: #1b293e;
+}
+#tuner {
+  --ink: #7bffce;
+  width: min(600px, 94vw);
+  max-height: 94dvh;
+  color: #f8fbff;
+  background:
+    radial-gradient(ellipse at 10% -30%, #213854, transparent 70%), #0a111f;
+  border: 1px solid #ffffff36;
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: 0 25px 95px #000b;
+}
+#tuner::backdrop {
+  background: #030914ad;
+  backdrop-filter: blur(7px);
+}
+#tuner,
+#tuner * {
+  touch-action: pan-y;
+}
+#tuner header,
+#tuner .tuner-foot,
+#tuner .volume,
+#tuner .times {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+#tuner small {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 12px;
+}
+#tuner h2 {
+  font: italic 900 39px/1 Barlow;
+  letter-spacing: -0.04em;
+  margin-top: 3px;
+}
+#tuner [data-close] {
+  font-size: 27px;
+  width: 42px;
+  height: 42px;
+}
+#tuner article {
+  display: grid;
+  grid-template-columns: 135px minmax(0, 1fr);
+  gap: 21px;
+  align-items: center;
+  margin: 20px 0 14px;
+  padding: 17px;
+  background: #060b14;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #ffffff18;
+}
+#cover {
+  border-radius: 8px;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 4px, #ffffff08 4px 5px),
+    linear-gradient(
+      125deg,
+      #101428,
+      color-mix(in srgb, var(--ink) 32%, #05071c)
+    );
+  box-shadow:
+    0 6px 16px #0006,
+    inset 0 0 0 1px #ffffff18;
+}
+#cover svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+}
+#broadcast {
+  display: block;
+  font: italic 800 43px/1.1 'Barlow Condensed';
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+}
+#track {
+  font-size: 17px;
+}
+#tuner .groove {
+  margin: 14px 0 7px;
+  height: 3px;
+  background: #ffffff28;
+}
+.groove i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+}
+#tuner .times {
+  font-size: 12px;
+  color: #b8c5da;
+  font-variant-numeric: tabular-nums;
+}
+#elapsed {
+  white-space: nowrap;
+}
+#tuner .presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+#tuner button {
+  font-weight: 700;
+}
+#tuner .presets button {
+  gap: 3px;
+  text-align: left;
+  justify-items: start;
+  padding: 12px 10px;
+}
+#tuner .presets span {
+  color: var(--ink);
+  font: italic 800 23px/1 'Barlow Condensed';
+}
+#tuner .presets small {
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #acbdd2;
+}
+#tuner .presets [disabled] {
+  opacity: 0.62;
+  cursor: default;
+}
+#tuner button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 12%, #0a1222);
+}
+#tuner .volume {
+  margin: 20px 0;
+  gap: 6px;
+}
+#tuner .volume span {
+  margin-right: auto;
+  font-size: 15px;
+}
+#tuner .volume button {
+  min-height: 38px;
+  width: 18%;
+  font-size: 14px;
+}
+#tuner .volume button[aria-pressed='true'] {
+  color: var(--ink);
+}
+#tuner .tuner-foot {
+  border-top: 1px solid #ffffff24;
+  padding-top: 16px;
+  font-size: 14px;
+  color: #b5c3d6;
+}
+#listen {
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #061729;
+  white-space: nowrap;
+}
+@media (max-width: 855px), (max-height: 550px) {
+  #station {
+    width: 148px;
+    height: 42px;
+    padding: 5px 7px;
+    gap: 6px;
+  }
+  #station kbd {
+    display: none;
+  }
+  #station .sleeve {
+    width: 24px;
+  }
+  #station b {
+    font-size: 12px;
+  }
+  #stationTrack {
+    font-size: 11px;
+  }
+}
+@media (max-width: 590px) {
+  #station {
+    top: 116px;
+    width: 140px;
+  }
+  #hud:has(#scorePrize:not(:empty)) #station {
+    top: 157px;
+  }
+  #hud:has(#chase:not([hidden])) #station,
+  #hud:has(#chase:not([hidden])):has(#scorePrize:not(:empty)) #station {
+    top: 206px;
+  }
+  #dispatch .open-tuner {
+    right: 10px;
+    bottom: 10px;
+    font-size: 13px;
+    padding: 8px;
+  }
+  #tuner {
+    padding: 16px;
+  }
+  #tuner h2 {
+    font-size: 32px;
+  }
+  #tuner article {
+    grid-template-columns: 25% minmax(0, 1fr);
+    padding: 11px;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  #tuner .times {
+    font-size: 10px;
+  }
+  #tuner .record small {
+    font-size: 10px;
+  }
+  #broadcast {
+    font-size: 32px;
+  }
+  #track {
+    font-size: 15px;
+  }
+  #tuner .presets {
+    grid-template-columns: 1fr 1fr;
+  }
+  #tuner .presets button {
+    grid-template-columns: auto 1fr;
+    gap: 2px 8px;
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+  #tuner .presets span {
+    grid-row: span 2;
+    font-size: 19px;
+  }
+  #tuner .volume button {
+    font-size: 12px;
+    padding: 0;
+    width: 19%;
+  }
+  #tuner .tuner-foot {
+    font-size: 13px;
+  }
+}
+@media (max-height: 520px) {
+  #hud:has(#chase:not([hidden])) #station {
+    display: none;
+  }
+  #tuner {
+    padding: 12px 18px;
+  }
+  #tuner article {
+    grid-template-columns: 78px 1fr;
+    padding: 8px;
+    margin: 8px 0;
+  }
+  #tuner .presets button {
+    padding: 6px 8px;
+  }
+  #tuner h2,
+  #broadcast {
+    font-size: 26px;
+  }
+  #tuner .volume {
+    margin: 8px 0;
+  }
+  #tuner .tuner-foot {
+    padding-top: 7px;
+  }
+  #tuner .groove {
+    margin: 5px 0;
+  }
+}

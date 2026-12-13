@@ -1,0 +1,200 @@
+#hud #points {
+  text-align: right;
+  font: italic 800 17px/1 'Barlow Condensed';
+  color: #fff;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+#points #chain,
+.radio-banner b i {
+  color: #ffce76;
+  margin-left: 5px;
+}
+#scorePrize:not(:empty) {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  white-space: nowrap;
+  font: bold 14px Barlow;
+  color: #ffdb97;
+  background: #111424f0;
+  padding: 6px 11px;
+  border-radius: 6px;
+}
+#hud:has(#chase:not([hidden])) #scorePrize {
+  display: none;
+}
+#hud #chase {
+  margin-top: 16px;
+}
+#hud .score #stars {
+  justify-content: flex-end;
+}
+#dispatch .points-line {
+  color: #ffce76;
+  text-align: center;
+  font: italic 800 21px 'Barlow Condensed';
+  margin: 16px 0 0;
+}
+#dispatch .radio-receipt {
+  padding-top: 16px;
+}
+.radio-banner {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 20px 24px;
+  background: linear-gradient(112deg, #302144 8%, #983956 62%, #ffb05a);
+  box-shadow: inset 0 0 0 1px #ffffff25;
+}
+#dispatch .radio-banner h2 {
+  font: italic 900 48px/1 Barlow;
+  letter-spacing: -0.04em;
+  margin: 4px 0 8px;
+  text-transform: uppercase;
+}
+.radio-banner small,
+#dispatch .radio-grid > div > small {
+  color: #ffda92;
+}
+.radio-banner b {
+  font: italic 800 26px/1 'Barlow Condensed';
+}
+.radio-disc {
+  position: absolute;
+  z-index: -1;
+  width: 276px;
+  aspect-ratio: 1;
+  right: 5%;
+  top: 50%;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background:
+    radial-gradient(
+      circle,
+      #111326 2%,
+      #ffce76 2.5% 10%,
+      #ff675a 10.5% 20%,
+      #121124 20.5% 23%,
+      transparent 23.5%
+    ),
+    repeating-radial-gradient(circle, transparent 0 3px, #ffffff15 3.5px 4px),
+    conic-gradient(
+      from 25deg,
+      #161424,
+      #49435d,
+      #151323 22%,
+      #161424 50%,
+      #49435d,
+      #151323 72%,
+      #161424
+    );
+  box-shadow: 0 12px 38px #21193888;
+}
+.dial {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 110px;
+  left: 300px;
+  top: 15px;
+  z-index: -2;
+}
+.dial i {
+  width: 3px;
+  background: #ffca76;
+  border-radius: 2px;
+}
+.radio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.13fr;
+  gap: 30px;
+  margin-top: 22px;
+}
+#dispatch .radio-grid .ticket {
+  padding: 10px 12px;
+}
+#dispatch .radio-grid h2 {
+  font-size: 36px;
+  margin-top: 7px;
+  line-height: 1;
+}
+#dispatch .radio-grid p {
+  margin-top: 8px;
+}
+#dispatch .radio-grid > div:first-child p,
+.mix-controls {
+  font-size: 13px;
+  color: #c3cede;
+}
+.dial-score {
+  height: 5px;
+  border-radius: 4px;
+  background: #ffffff20;
+  margin: 16px 0;
+  overflow: hidden;
+}
+.dial-score i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.mix-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+.mix-controls button {
+  padding: 7px;
+  white-space: nowrap;
+}
+#dispatch .dispatch-shell nav {
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (max-width: 855px), (max-height: 550px) {
+  #hud #points {
+    font-size: 14px;
+  }
+}
+@media (max-width: 680px) {
+  .radio-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-top: 13px;
+  }
+  .radio-disc {
+    width: 140px;
+    right: -18px;
+  }
+  .dial {
+    display: none;
+  }
+  .radio-banner {
+    padding: 13px;
+  }
+  #dispatch .radio-banner h2 {
+    font-size: 28px;
+  }
+  .radio-banner b {
+    font-size: 21px;
+  }
+  #dispatch .radio-grid .ticket {
+    padding: 8px;
+  }
+}
+@media (max-width: 460px) {
+  #dispatch .dispatch-shell nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 5px;
+  }
+  #dispatch .dispatch-shell nav button {
+    padding: 7px 0;
+    font-size: 13px;
+  }
+}

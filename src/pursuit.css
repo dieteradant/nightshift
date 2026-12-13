@@ -1,0 +1,115 @@
+#chase {
+  --tone: #ffb75a;
+  position: absolute;
+  right: var(--margin);
+  top: calc(var(--margin) + 71px);
+  width: 184px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  color: var(--tone);
+  border-radius: 7px;
+  background: #08101fee;
+  padding: 7px 12px 10px;
+  box-shadow:
+    inset 3px 0 #ff4256,
+    inset -3px 0 #438aff,
+    0 3px 16px #0104164d;
+}
+#chaseLabel {
+  font: bold 12px Barlow;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+#chaseTime {
+  font: italic 800 21px/1 'Barlow Condensed';
+  color: white;
+}
+#chase > div {
+  grid-column: 1/-1;
+  background: #ffffff2e;
+  height: 4px;
+  border-radius: 4px;
+}
+#chaseBar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--tone);
+  transform-origin: left;
+  border-radius: 4px;
+}
+#chase[data-mode='danger'] {
+  --tone: #ff6375;
+}
+#chase[data-mode='clear'] {
+  --tone: #79f6dc;
+  box-shadow:
+    inset 3px 0 #79f6dc,
+    0 3px 16px #0104164d;
+}
+@media (max-width: 855px), (max-height: 550px) {
+  #chase {
+    width: 148px;
+    padding: 7px 10px;
+    gap: 4px;
+    top: 76px;
+  }
+  #chaseLabel {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  #chaseTime {
+    font-size: 17px;
+  }
+}
+@media (max-width: 590px) {
+  #chase {
+    top: 120px;
+  }
+  #hud:has(#chase:not([hidden])) #message {
+    top: 26%;
+    min-width: 190px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+}
+#hud:has(#chase:not([hidden])) footer span:last-child,
+#objective #getawayIcon,
+.getaway #objective svg:first-child {
+  display: none;
+}
+.getaway #objective #getawayIcon {
+  display: block;
+}
+.getaway #objective {
+  --a: #ffb75a;
+}
+#chase[data-mode='search'] {
+  --tone: #ffbd60;
+  box-shadow:
+    inset 3px 0 #ffbd60,
+    0 3px 16px #0104164d;
+}
+#blockWarning {
+  grid-column: 1/-1;
+  color: #82ffda;
+  font: 800 14px/1.2 'Barlow Condensed';
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  text-align: center;
+}
+#stars .hot:nth-child(6) {
+  fill: #80caff;
+  filter: drop-shadow(0 0 4px #347bff);
+}
+#hud #useCar.watched {
+  background: #25180cf2;
+  border-color: #ffbc65;
+  color: #ffcf83;
+}
+#hud #useCar.watched kbd {
+  background: #ffbc65;
+  color: #241509;
+}

@@ -1,0 +1,140 @@
+import { firstRow, parkSouth } from './broadway.js'
+import { parkRoads } from './park.js'
+import { W, H, broadwayPoint, north, south } from './broadway.js'
+
+// Avenues and the two Broadway approaches are split at every cross street.
+// Cache shortest paths between junctions, then attach live positions to the
+// street segments they occupy. Patrols and the HUD share this graph.
+export function network(cols, rows) {
+  const nodes = [],
+    edges = []
+  const add = (p) => {
+    nodes.push(p)
+    return nodes.length - 1
+  }
+  const len = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
+  const edge = (a, b) => edges.push({ a, b, length: len(nodes[a], nodes[b]) })
+  const parkNodes = new Map()
+  const key = (p) => Math.round(p.x) + ',' + Math.round(p.y)
+  const junction = (p) => {
+    const k = key(p)
+    if (!parkNodes.has(k)) parkNodes.set(k, add({ x: p.x, y: p.y }))
+    return parkNodes.get(k)
+  }
+  let previous = [],
+    lastB
+  for (let j = firstRow; j < rows; j++) {
+    const row = Array.from({ length: cols }, (_, i) =>
+      j > firstRow && j < parkSouth && i > 1 && i < 4
+        ? null
+        : junction({ x: i * W, y: j * H }),
+    )
+    row.forEach((v, i) => {
+      if (v != null && previous[i] != null) edge(previous[i], v)
+    })
+    previous = row
+    const junctions = row.filter((v) => v != null)
+    if (j === parkSouth)
+      junctions.push(
+        junction({ x: 3020, y: j * H }),
+        junction({ x: 4360, y: j * H }),
+      )
+    if ((j >= parkSouth && j <= north) || j >= south) {
+      const n = junction(broadwayPoint(j))
+      if (j !== parkSouth && j !== south) edge(lastB, n)
+      lastB = n
+      if (!junctions.includes(n)) junctions.push(n)
+      junctions.sort((a, b) => nodes[a].x - nodes[b].x)
+    }
+    for (let i = 1; i < junctions.length; i++) {
+      const a = junctions[i - 1],
+        b = junctions[i]
+      if (nodes[b].x - nodes[a].x <= W + 1) edge(a, b)
+    }
+  }
+  for (const road of parkRoads) {
+    let last
+    for (let i = 0; i < road.points.length; i += 3) {
+      const p = road.points[i]
+      const v =
+        road.cross && i > 0 && i < road.points.length - 1
+          ? add({ x: p.x, y: p.y, under: true })
+          : junction(
+              road.cross && (i === 0 || i === road.points.length - 1)
+                ? { x: p.x, y: Math.round(p.y / H) * H }
+                : p,
+            )
+      if (last != null) edge(last, v)
+      last = v
+    }
+  }
+  const cost = nodes.map((_, i) =>
+    nodes.map((_, j) => (i === j ? 0 : Infinity)),
+  )
+  const next = nodes.map(() => nodes.map((_, j) => j))
+  for (const { a, b, length } of edges) cost[a][b] = cost[b][a] = length
+  for (let k = 0; k < nodes.length; k++)
+    for (let i = 0; i < nodes.length; i++)
+      for (let j = 0; j < nodes.length; j++) {
+        const d = cost[i][k] + cost[k][j]
+        if (d < cost[i][j]) {
+          cost[i][j] = d
+          next[i][j] = next[i][k]
+        }
+      }
+  const adjacent = (p) => {
+    let closest = Infinity,
+      pair
+    for (const e of edges) {
+      const a = nodes[e.a],
+        b = nodes[e.b]
+      const dx = b.x - a.x,
+        dy = b.y - a.y
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((p.x - a.x) * dx + (p.y - a.y) * dy) / (e.length * e.length),
+        ),
+      )
+      const d =
+        Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) +
+        (p.bridge && !!(a.under || b.under) !== p.under ? 500 : 0)
+      if (d < closest) {
+        closest = d
+        pair = e
+      }
+    }
+    return pair
+  }
+  return function route(p, goal) {
+    const a = adjacent(p),
+      b = adjacent(goal)
+    if (a === b || len(p, goal) < 85) return [p, goal]
+    let best = Infinity,
+      first,
+      end
+    for (const i of [a.a, a.b])
+      for (const j of [b.a, b.b]) {
+        const d = len(p, nodes[i]) + cost[i][j] + len(goal, nodes[j])
+        if (d < best) {
+          best = d
+          first = i
+          end = j
+        }
+      }
+    const path = [p]
+    for (let v = first; ; v = next[v][end]) {
+      if (len(p, nodes[v]) > 35 && len(goal, nodes[v]) > 1) path.push(nodes[v])
+      if (v === end) break
+    }
+    path.push(goal)
+    for (let k = path.length - 2; k > 0; k--) {
+      const u = path[k - 1],
+        v = path[k],
+        w = path[k + 1]
+      if (len(u, v) + len(v, w) - len(u, w) < 2) path.splice(k, 1)
+    }
+    return path
+  }
+}

@@ -1,0 +1,438 @@
+#dispatchButton {
+  color: var(--a);
+}
+#dispatchMenu {
+  color: var(--a);
+  border-color: #58ffda66;
+  background: #0d252b;
+}
+#dispatch {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 8, 18, 0.69);
+  backdrop-filter: blur(12px);
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 24px;
+}
+#menu,
+#menu *,
+#dispatch * {
+  touch-action: pan-y;
+}
+.dispatch-shell {
+  background: linear-gradient(140deg, #172434, #0b1321 60%);
+  border: 1px solid #ffffff2e;
+  border-radius: 18px;
+  width: min(800px, 100%);
+  box-shadow: 0 28px 98px #0008;
+  padding: 26px 30px 30px;
+  overflow: hidden;
+}
+#dispatch .mast {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+#dispatch .mast h2 {
+  line-height: 0.98;
+  font-size: 48px;
+  margin-top: 3px;
+}
+#dispatch .balance {
+  margin-left: auto;
+  text-align: right;
+}
+#dispatch .balance b,
+.payout {
+  font: italic 800 36px/1 'Barlow Condensed';
+  color: var(--a);
+}
+#dispatch .mast button {
+  width: 37px;
+  height: 37px;
+}
+#dispatch nav {
+  display: flex;
+  gap: 26px;
+  border-bottom: 1px solid #ffffff28;
+  margin: 17px 0 23px;
+}
+#dispatch nav button {
+  border: 0;
+  background: none;
+  color: #b1bfce;
+  padding: 10px 0;
+  border-radius: 0;
+  font-weight: 700;
+}
+#dispatch nav .selected {
+  color: white;
+  box-shadow: 0 2px var(--a);
+}
+.dispatch-body {
+  display: grid;
+  grid-template-columns: 0.84fr 1.4fr;
+  gap: 32px;
+}
+#dispatch .dispatch-body small,
+.workshop small {
+  color: #9eafbf;
+  font-size: 11px;
+}
+#dispatch .crew,
+#dispatch .ticket {
+  margin-top: 9px;
+  width: 100%;
+  display: block;
+  padding: 0;
+  text-align: left;
+  background: #050d1859;
+  border: 1px solid #ffffff20;
+}
+#dispatch .crew > span,
+#dispatch .ticket,
+.workshop > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+}
+#dispatch .crew > span > span {
+  flex: 1;
+}
+#dispatch .crew b,
+#dispatch .ticket b,
+.workshop b {
+  font-size: 18px;
+}
+#dispatch .crew-mark {
+  width: 34px;
+  flex-shrink: 0;
+  stroke: none;
+}
+#dispatch .crew small,
+#dispatch .ticket small {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  margin-top: 3px;
+}
+#dispatch .crew strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+#dispatch .chosen,
+#dispatch .ticket:hover,
+#dispatch .crew:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 9%, #0b1420);
+}
+#dispatch .reps {
+  display: flex;
+  gap: 3px;
+  margin-top: 9px;
+}
+.reps i {
+  height: 4px;
+  width: 14px;
+  border-radius: 1px;
+  background: #ffffff25;
+}
+.reps i.earned {
+  background: var(--ink);
+}
+#dispatch p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 12px 0 0;
+}
+#dispatch .contacts p {
+  color: #aab8ca;
+}
+#dispatch .serial {
+  font: italic 800 23px 'Barlow Condensed';
+  color: var(--ink);
+  min-width: 24px;
+}
+#dispatch .ticket strong {
+  margin-left: auto;
+  color: var(--a);
+  white-space: nowrap;
+}
+#dispatch .locked :is(span, strong) {
+  color: #8e9cae;
+}
+#dispatch .brief {
+  margin: 18px 0 14px;
+  min-height: 84px;
+}
+#dispatch .brief small,
+#dispatch .closed {
+  color: var(--ink);
+}
+#dispatch .brief p {
+  margin-top: 6px;
+}
+#dispatch .go,
+.receipt button,
+.workshop button {
+  width: 100%;
+  font-weight: 700;
+  padding: 12px;
+}
+#dispatch .go {
+  background: var(--ink);
+  color: #07121d;
+  border-color: transparent;
+}
+#dispatch .go:hover {
+  filter: brightness(1.11);
+}
+#dispatch .workshop > div {
+  border-bottom: 1px solid #ffffff21;
+  padding: 18px 0;
+}
+#dispatch .workshop > div p {
+  margin-top: 3px;
+}
+#dispatch .workshop button,
+.workshop strong {
+  margin-left: auto;
+  width: auto;
+  color: var(--a);
+}
+#dispatch button:disabled {
+  color: #a0a9b5;
+  cursor: default;
+}
+#dispatch .compact {
+  width: min(440px, 100%);
+}
+#dispatch .compact .mast {
+  border-bottom: 1px solid #ffffff21;
+  padding-bottom: 15px;
+}
+#dispatch .compact .mast h2 {
+  font-size: 29px;
+}
+#dispatch .compact .balance b {
+  font-size: 25px;
+}
+.receipt {
+  text-align: center;
+}
+#dispatch .receipt .crew-mark {
+  margin: 24px 0 12px;
+  width: 53px;
+}
+#dispatch .receipt h2 {
+  font-size: 46px;
+  line-height: 1;
+  margin: 13px 0;
+}
+.receipt button {
+  margin-top: 10px;
+}
+.receipt p + small {
+  margin-top: 14px;
+}
+#dispatch .receipt .go {
+  margin-top: 22px;
+}
+@media (max-width: 680px) {
+  #dispatch {
+    padding: 9px;
+    display: block;
+  }
+  #dispatch .dispatch-shell {
+    padding: 17px 13px;
+    margin: 0 auto;
+  }
+  #dispatch .mast h2 {
+    font-size: 32px;
+  }
+  #dispatch .balance b {
+    font-size: 26px;
+  }
+  #dispatch .mast {
+    gap: 12px;
+  }
+  #dispatch nav {
+    margin: 7px 0 15px;
+  }
+  .dispatch-body {
+    display: block;
+  }
+  .contacts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  #dispatch .contacts > small,
+  #dispatch .crew small,
+  .contacts p {
+    display: none;
+  }
+  #dispatch .crew > span {
+    display: grid;
+    text-align: center;
+    padding: 8px 2px;
+    gap: 2px;
+    justify-items: center;
+  }
+  #dispatch .crew {
+    margin: 0;
+  }
+  #dispatch .crew b {
+    font-size: 14px;
+  }
+  #dispatch .crew-mark {
+    width: 23px;
+  }
+  #dispatch .ticket {
+    padding: 10px;
+    gap: 9px;
+    margin-top: 6px;
+  }
+  #dispatch .ticket b {
+    font-size: 16px;
+  }
+  #dispatch .ticket small {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  #dispatch .ticket strong {
+    font-size: 13px;
+  }
+  #dispatch .reps {
+    margin: 5px 0;
+  }
+  #dispatch .reps i {
+    width: 10px;
+  }
+  #dispatch .workshop button {
+    font-size: 14px;
+    min-width: 91px;
+  }
+  #dispatch .compact {
+    margin: 6vh auto;
+  }
+}
+@media (max-width: 590px) {
+  #hud.in-job #objective {
+    max-width: calc(100vw - 120px);
+  }
+  #hud.in-job #objective svg {
+    display: none;
+  }
+  #hud.in-job #message {
+    top: 29%;
+    min-width: 180px;
+  }
+}
+
+#objective #jobLogo,
+.in-job #objective svg:first-child {
+  display: none;
+}
+.in-job #objective #jobLogo {
+  display: block;
+  stroke: none;
+  flex-shrink: 0;
+}
+.in-job #objective {
+  border-color: var(--ink);
+}
+.in-job #objective small {
+  color: var(--ink);
+}
+.in-job #objective.urgent small {
+  color: #ff8266;
+}
+.in-job footer > span:last-child {
+  display: none;
+}
+@media (max-width: 590px) {
+  .in-job #objective #jobLogo {
+    display: none;
+  }
+  #hud.in-job #objective {
+    max-width: calc(100vw - 130px);
+  }
+  #hud.in-job #objective b {
+    line-height: 1.15;
+  }
+  #dispatch .contacts p {
+    display: block;
+    grid-column: 1/-1;
+    margin: 4px 0 0;
+    font-size: 12px;
+  }
+}
+#dispatch .manifest .ticket strong {
+  margin-left: auto;
+  color: var(--ink);
+}
+#dispatch .manifest .ticket:hover {
+  border-color: var(--ink);
+}
+#dispatch .manifest > p {
+  margin-top: 16px;
+  font-size: 15px;
+}
+@media (max-width: 610px) {
+  #dispatch .dispatch-shell nav:has([data-act='freight']) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px 6px;
+  }
+  #dispatch .dispatch-shell nav:has([data-act='freight']) button {
+    font-size: clamp(11px, 3.2vw, 14px);
+    padding: 8px 0;
+  }
+}
+#dispatch .manifest .yard-link {
+  min-height: 44px;
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  color: #ffcd7d;
+  border-color: #ffc46575;
+  background: #50382452;
+  font-weight: 700;
+}
+#dispatch .manifest .yard-link:hover {
+  background: #6b492f94;
+}
+#hitch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #ffcc72;
+  background: #101521ed;
+  border-color: #ffc46594;
+  margin-top: 8px;
+  padding: 8px 11px;
+  min-height: 40px;
+}
+#hitch.ready {
+  color: #092334;
+  background: #58ffda;
+  border-color: #58ffda;
+}
+@media (pointer: coarse) {
+  #hitch kbd {
+    display: none;
+  }
+  #hitch {
+    min-height: 44px;
+  }
+}
+#dispatch .manifest .yard-link + p {
+  margin-top: 9px;
+  color: #c1ccda;
+}

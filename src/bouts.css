@@ -1,0 +1,293 @@
+#dispatch .turf-switch {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 15px;
+}
+#dispatch .turf-switch button {
+  font-weight: 700;
+  font-size: 15px;
+  border: 1px solid #ffffff24;
+  background: #091322;
+  color: #bac6d8;
+  padding: 8px 14px;
+}
+#dispatch .turf-switch [aria-pressed='true'] {
+  color: #58ffda;
+  border-color: #58ffda70;
+  background: #0d282d;
+}
+#dispatch .bout-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: 12px;
+  padding: 19px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(118deg, transparent 0 68px, #ffffff07 69px 71px),
+    linear-gradient(
+      110deg,
+      #050e1d 24%,
+      color-mix(in srgb, var(--team) 26%, #101324)
+    );
+  border: 1px solid #ffffff1a;
+}
+#dispatch .bout-card h2 {
+  margin: 4px 0 10px;
+  font-size: clamp(24px, 4.2vw, 38px);
+  text-shadow: 1px 2px 6px #05081d;
+}
+.bout-card small,
+.bout-card strong {
+  color: var(--team);
+}
+.bout-card strong {
+  font: italic 800 24px/1 'Barlow Condensed';
+}
+.bout-card b {
+  margin-left: 7px;
+  font-size: 13px;
+  color: #c6d6e8;
+}
+.bout-seal {
+  position: absolute;
+  z-index: -1;
+  right: -12px;
+  top: -9px;
+  display: grid;
+  place-items: center;
+  width: 157px;
+  aspect-ratio: 1;
+  border: 8px double var(--team);
+  border-radius: 50%;
+  opacity: 0.25;
+  transform: rotate(-17deg);
+}
+.bout-seal svg {
+  width: 80%;
+  stroke: none;
+}
+.lineup {
+  display: flex;
+  gap: 7px;
+  margin: 14px 0;
+}
+.lineup > div {
+  flex: 1;
+  background: #080f1d;
+  padding: 11px 9px;
+  border-radius: 8px;
+}
+.lineup small {
+  font-size: 10px;
+  color: #92acc6;
+  letter-spacing: 1px;
+}
+.lineup b {
+  display: block;
+  color: var(--team);
+  font: italic 700 18px/1.1 'Barlow Condensed';
+  margin-top: 5px;
+}
+#dispatch .warning {
+  color: #ffa084;
+}
+#dispatch .bout-detail .go {
+  margin-top: 16px;
+  background: var(--team);
+}
+#stamina {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #081421ef;
+  border: 1px solid #ffffff24;
+  padding: 8px 11px;
+  margin-top: 7px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+#stamina span {
+  display: block;
+  background: #39475a;
+  height: 6px;
+  border-radius: 3px;
+  width: 86px;
+  overflow: hidden;
+}
+#stamina i {
+  display: block;
+  height: 100%;
+  width: var(--energy);
+  background: #58ffda;
+}
+#stamina.low i {
+  background: #ff9674;
+}
+#hud.in-bout
+  :is(
+    #speed,
+    #elevation,
+    #location,
+    #stars,
+    #condition,
+    #exitHint,
+    #turfBadge
+  ) {
+  display: none;
+}
+#hud.fighting #turfBadge {
+  display: none;
+}
+#hud.fighting #touch :is([data-key='brake'], [data-key='boost']) {
+  font-size: 14px;
+  font-weight: 700;
+}
+#hud.fighting #touch [data-key='brake'] {
+  color: #58ffda;
+  border-color: #58ffda99;
+}
+#hud.fighting #touch [data-key='boost'] {
+  color: #9bcfff;
+}
+#hud.fighting #objective {
+  cursor: pointer;
+  pointer-events: auto;
+}
+@media (max-width: 680px) {
+  #dispatch .turf-switch {
+    margin-bottom: 10px;
+  }
+  #dispatch .bout-card {
+    padding: 13px;
+  }
+  .lineup {
+    margin: 8px 0;
+  }
+  .lineup > div {
+    padding: 9px 5px;
+  }
+  .lineup b {
+    font-size: 15px;
+  }
+  #dispatch .bout-detail p {
+    font-size: 13px;
+  }
+  #hud.fighting #objective {
+    max-width: calc(100vw - 120px);
+  }
+  #hud.fighting #task {
+    font-size: 13px;
+  }
+  #hud.fighting #run {
+    letter-spacing: 0.04em;
+  }
+  #hud.fighting #touch {
+    gap: 4px;
+  }
+  #hud.fighting #touch > div {
+    gap: 4px;
+  }
+  #stamina {
+    font-size: 12px;
+    gap: 6px;
+    padding: 7px 8px;
+  }
+  #stamina span {
+    width: 65px;
+  }
+}
+
+#hud.fighting:not(.in-job) #objective {
+  --a: #ffa084;
+}
+#hud.fighting:not(.in-job) #objective > svg:first-child {
+  display: none;
+}
+#crewChoice {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+#crewChoice button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: auto;
+  padding: 10px 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--team) 66%, #152036);
+  background: linear-gradient(
+    112deg,
+    #06111ff7 32%,
+    color-mix(in srgb, var(--team) 20%, #071228)
+  );
+  color: white;
+  border-radius: 9px;
+  min-width: 132px;
+  font: italic 800 17px 'Barlow Condensed';
+}
+#crewChoice button:is(:hover, :focus-visible) {
+  border-color: white;
+  filter: brightness(1.25);
+}
+#crewChoice svg {
+  width: 24px;
+  fill: var(--team);
+  stroke: none;
+}
+#crewChoice i {
+  position: absolute;
+  height: 3px;
+  bottom: 4px;
+  left: 8px;
+  right: 8px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--team) var(--hp),
+    #ffffff24 var(--hp)
+  );
+}
+#hud.clashing
+  :is(#turfBadge, #power, #backupCall, #distance, #objective > svg:first-child),
+#hud.fighting:not(.in-job) #distance {
+  display: none;
+}
+#hud.clashing #objective {
+  --a: #ffa084;
+}
+@media (pointer: coarse) {
+  #crewChoice kbd {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  #crewChoice button {
+    min-width: 108px;
+    padding-inline: 7px;
+    font-size: 15px;
+    gap: 4px;
+  }
+  #crewChoice svg {
+    width: 19px;
+  }
+  #hud.clashing #run {
+    letter-spacing: 0.04em;
+  }
+  #hud.clashing #task {
+    font-size: 13px;
+  }
+}
+#hud.walking #touch button.street-punch {
+  color: #ffcb78;
+  font-size: 14px;
+  font-weight: 700;
+}
+@media (max-width: 360px) {
+  #hud.walking #touch,
+  #hud.walking #touch > div {
+    gap: 3px;
+  }
+}

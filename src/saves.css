@@ -1,0 +1,168 @@
+#shiftBook {
+  width: min(484px, 94vw);
+  max-height: 92dvh;
+  background: linear-gradient(140deg, #172839, #09131e 78%);
+  color: white;
+  border: 1px solid #d5f1ff38;
+  border-radius: 20px;
+  box-shadow: 0 28px 112px #000b;
+  padding: 24px;
+}
+#shiftBook,
+#shiftBook * {
+  touch-action: pan-y;
+}
+#shiftBook::backdrop {
+  background: #01061099;
+  backdrop-filter: blur(7px);
+}
+#shiftBook button {
+  min-height: 44px;
+  font-weight: 700;
+  padding: 8px 14px;
+}
+#shiftBook > button {
+  width: 100%;
+  margin-top: 10px;
+}
+#shiftBook .mint {
+  background: var(--a);
+  color: #001514;
+}
+#shiftBook .mint:hover {
+  background: #afffea;
+}
+#shiftBook button:focus-visible {
+  outline: 2px solid #cff;
+  outline-offset: 2px;
+}
+#shiftBook .corner {
+  width: 44px;
+  padding: 0;
+}
+#shiftBook h2 {
+  line-height: 0.98;
+  font-size: 44px;
+  margin-top: 3px;
+}
+.book-head,
+.saved-preview,
+.save-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.book-head {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+#shiftBook p {
+  font-size: 14px;
+}
+.saved-preview,
+.save-row {
+  background: #091625b8;
+  border: 1px solid #b6dfff26;
+  border-radius: 13px;
+  padding: 13px;
+  margin: 9px 0;
+}
+#shiftBook canvas,
+.empty-map {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 2px solid #afdbff55;
+  flex-shrink: 0;
+}
+.saved-preview canvas {
+  width: 112px !important;
+  height: 112px !important;
+}
+#shiftBook b {
+  display: block;
+  font: italic 800 24px/1 'Barlow Condensed';
+  margin: 6px 0;
+  text-transform: uppercase;
+}
+#shiftBook span {
+  display: block;
+  color: #c1cedc;
+  font-size: 14px;
+  line-height: 1.25;
+}
+#shiftBook strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--a);
+  font: italic 800 23px 'Barlow Condensed';
+}
+#shiftBook small {
+  font-size: 10px;
+  letter-spacing: 0.11em;
+}
+.empty-map {
+  display: grid;
+  place-items: center;
+  font: italic 800 32px 'Barlow Condensed';
+  color: #abc6df75;
+  border-style: dashed;
+}
+.slot-actions {
+  margin-left: auto;
+  display: grid;
+  gap: 5px;
+}
+#shiftBook .slot-actions button {
+  min-height: 38px;
+  font-size: 14px;
+}
+#shiftBook [data-slot-action='load'] {
+  color: var(--a);
+  border-color: #58ffda85;
+}
+#pauseActions {
+  display: flex;
+  gap: 7px;
+  align-items: flex-end;
+}
+#menu #pauseActions button {
+  padding-inline: 6px;
+}
+#openSaves {
+  color: var(--a);
+  background: #0d252b;
+}
+@media (max-width: 500px) {
+  #shiftBook {
+    padding: 16px;
+  }
+  #shiftBook h2 {
+    font-size: 36px;
+  }
+  #shiftBook .save-row {
+    padding: 9px;
+    gap: 9px;
+  }
+  #shiftBook .save-row canvas,
+  #shiftBook .empty-map {
+    width: 46px;
+    height: 46px;
+  }
+  #shiftBook .saved-preview canvas {
+    width: 80px !important;
+    height: 80px !important;
+  }
+  #shiftBook b {
+    font-size: 20px;
+  }
+  #shiftBook span {
+    font-size: 13px;
+  }
+  #shiftBook small {
+    font-size: 9px;
+  }
+  #shiftBook .slot-actions button {
+    padding: 7px 10px;
+  }
+}

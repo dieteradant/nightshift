@@ -1,0 +1,424 @@
+#platform {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  background: #06121bf0;
+  color: #bedfff;
+  border-color: #70a2d580;
+  padding: 8px 13px;
+}
+#platform[aria-pressed='true'] {
+  color: #ffcb6e;
+  border-color: #ffc957;
+}
+#railHelp {
+  display: none;
+}
+.on-rail #location,
+.on-rail #footMode,
+.on-rail #turfBadge,
+.on-rail #vitals,
+.on-rail #stars,
+.on-rail #power {
+  display: none !important;
+}
+.on-rail #railHelp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  bottom: var(--margin);
+  left: var(--margin);
+  color: #e7f2ff;
+  font-weight: 600;
+  font-size: 14px;
+}
+.on-rail #message {
+  top: 2.5%;
+  width: max-content;
+  max-width: 35vw;
+}
+@media (pointer: coarse), (max-width: 820px) {
+  .on-rail #railHelp,
+  #platform kbd {
+    display: none;
+  }
+  .on-rail #message {
+    top: 18%;
+    max-width: 94vw;
+    padding: 7px 12px;
+  }
+  .on-rail #wheelActions {
+    display: flex;
+    gap: 8px;
+  }
+}
+@media (max-height: 550px) {
+  .on-rail #message {
+    top: 2%;
+    left: 58%;
+    font-size: 11px;
+    max-width: 30vw;
+  }
+  .on-rail #speed {
+    bottom: 68px;
+  }
+  .on-rail #platform,
+  .on-rail #useCar {
+    min-height: 34px;
+    padding: 5px 8px;
+  }
+}
+.on-rail #objective {
+  pointer-events: auto;
+  cursor: pointer;
+}
+#menu.rail-map
+  :is(
+    #help,
+    #park,
+    #destinations,
+    #stops,
+    #dispatchMenu,
+    #playOptions,
+    #taxiMenu,
+    .transit,
+    #phoneMenu
+  ) {
+  display: none;
+}
+#railStops {
+  margin: 13px 0;
+}
+#menu #railStops button {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  text-align: left;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  padding: 8px 8px 8px 29px;
+  margin: 0;
+  min-height: 36px;
+  font-size: 14px;
+  color: #e9f4ff;
+}
+#menu #railStops button::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  width: 3px;
+  height: 100%;
+  background: var(--route-color);
+}
+#menu #railStops button:first-child::before {
+  height: 50%;
+  bottom: 0;
+}
+#menu #railStops button:last-child::before {
+  height: 50%;
+  top: 0;
+}
+#menu #railStops button::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 2px solid #07111a;
+  background: var(--route-color);
+}
+#menu #railStops button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+#menu #railStops button:enabled:hover {
+  background: #ffffff14;
+}
+#menu #railStops button[aria-pressed='true'] {
+  background: #102e36;
+  color: var(--a);
+}
+#railStops small {
+  margin-left: auto;
+  font-size: 10px;
+}
+#railStops i {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  font: italic 800 12px 'Barlow Condensed';
+  border-radius: 50%;
+  color: #0a1a2a;
+}
+@media (max-width: 680px) {
+  #menu.rail-map #big {
+    display: none;
+  }
+  #menu.rail-map section > div {
+    width: min(315px, 91vw);
+  }
+}
+#takeCab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  background: #08222bf5;
+  color: var(--a);
+  border-color: #58ffda99;
+  padding: 8px 13px;
+}
+#cabHelp,
+.driving-train #railHelp,
+.driving-train #objective svg,
+.driving-train #touch > div:first-child,
+.driving-train #touch [data-key='boost'],
+.driving-train #touch [data-key='brake'] {
+  display: none !important;
+}
+#cabDash {
+  position: absolute;
+  bottom: calc(var(--margin) + 52px);
+  left: var(--margin);
+  width: 272px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #101d30fa, #06111ef5);
+  border: 1px solid #819ec05c;
+  box-shadow: 0 6px 26px #01041688;
+  font-variant-numeric: tabular-nums;
+  --ink: var(--route-color);
+}
+#cabDash[data-state='brake'] {
+  --ink: #ffbf59;
+  border-color: var(--ink);
+}
+#cabDash[data-state='open'] {
+  --ink: #58ffda;
+  border-color: var(--ink);
+}
+.cab-readouts,
+.cab-instruction {
+  display: flex;
+  justify-content: space-between;
+}
+#cabDash small {
+  font-size: 10px;
+  color: #aabed2;
+  letter-spacing: 0.11em;
+}
+#cabDash strong {
+  font: italic 800 29px/1.1 'Barlow Condensed';
+}
+.cab-readouts > div:nth-child(2) {
+  text-align: center;
+}
+.cab-readouts > div:last-child {
+  text-align: right;
+}
+.cab-track {
+  position: relative;
+  height: 9px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    #37495d 0 27%,
+    #2d916e 27% 44%,
+    #58ffda 44% 56%,
+    #2d916e 56% 66.5%,
+    #813f42 66.5%
+  );
+  margin: 14px 0 12px;
+}
+.cab-track i {
+  position: absolute;
+  background: #fff9;
+  left: 50%;
+  height: 100%;
+  width: 1px;
+}
+.cab-track b {
+  position: absolute;
+  left: var(--position);
+  width: 5px;
+  height: 19px;
+  top: -5px;
+  background: white;
+  transform: translateX(-50%);
+  box-shadow: 0 0 4px #081723;
+  border: 1px solid #111b22;
+  border-radius: 2px;
+}
+.cab-instruction {
+  color: var(--ink);
+  font-weight: 700;
+  align-items: center;
+}
+.cab-instruction span {
+  color: #58ffda;
+}
+@media (min-width: 860px) and (pointer: fine) {
+  #hud.driving-train #cabHelp {
+    display: flex !important;
+    position: absolute;
+    bottom: var(--margin);
+    left: var(--margin);
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+  }
+}
+@media (pointer: coarse) {
+  #takeCab kbd {
+    display: none;
+  }
+  #hud.driving-train #touch {
+    justify-content: flex-end;
+  }
+  #hud.driving-train #touch button {
+    width: 85px;
+    font: 700 16px Barlow;
+  }
+  #hud.driving-train #touch [data-key='down'] {
+    color: #ffcb6e;
+  }
+}
+@media (max-width: 850px) {
+  #cabDash {
+    bottom: var(--margin);
+    width: 230px;
+    padding: 10px 12px;
+  }
+  #cabDash strong {
+    font-size: 24px;
+  }
+  #cabDash small {
+    font-size: 9px;
+  }
+  .cab-instruction {
+    font-size: 14px;
+  }
+}
+@media (max-width: 620px) {
+  #hud.driving-train #speed {
+    bottom: 88px;
+    right: var(--margin);
+  }
+  #hud.driving-train #wheelActions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  #hud.driving-train #wheelActions button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  #cabDash {
+    bottom: 88px;
+    width: calc(100vw - 158px);
+    max-width: 245px;
+  }
+  #hud.driving-train #touch > div {
+    width: 100%;
+  }
+  #hud.driving-train #touch button {
+    flex: 1;
+  }
+  #hud.driving-train #objective {
+    max-width: calc(100vw - 140px);
+  }
+  #hud.driving-train #message {
+    top: 20%;
+  }
+}
+@media (max-width: 370px) {
+  #cabDash {
+    width: calc(100vw - 135px);
+    padding: 8px;
+  }
+  #cabDash small {
+    font-size: 8px;
+  }
+  #cabDash strong {
+    font-size: 21px;
+  }
+  #hud.driving-train #wheelActions button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}
+#cabLine {
+  display: none;
+}
+@media (min-width: 1040px) and (min-height: 600px) {
+  #hud.driving-train #cabLine:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    right: var(--margin);
+    top: 47%;
+    transform: translateY(-50%);
+    padding: 17px 19px;
+    background: #06111ee8;
+    min-width: 204px;
+    text-align: left;
+    border-color: #809ab74d;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #cabLine small {
+    color: var(--route-color);
+    margin-bottom: 10px;
+  }
+  #cabLine span {
+    position: relative;
+    padding: 8px 0 8px 18px;
+    color: #c0ccda;
+  }
+  #cabLine span:before,
+  #cabLine span:after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: var(--route-color);
+  }
+  #cabLine span:nth-child(2):before {
+    top: 50%;
+    height: 50%;
+  }
+  #cabLine span:last-child:before {
+    height: 50%;
+  }
+  #cabLine span:after {
+    left: 0;
+    top: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 6px;
+    outline: 2px solid #071423;
+  }
+  #cabLine span.next {
+    color: white;
+    font-weight: 800;
+  }
+  #cabLine span.next:after {
+    background: white;
+    outline: 3px solid var(--route-color);
+    box-shadow: 0 0 12px var(--route-color);
+  }
+  #cabLine span.past {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,204 @@
+#dispatch nav:has([data-act='arcade']) {
+  gap: clamp(10px, 2vw, 20px);
+  flex-wrap: wrap;
+}
+.ot-head,
+.ot-head > div:last-child,
+.ot-values,
+.ot-rules {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ot-head {
+  background:
+    linear-gradient(110deg, #223644 0%, #172537 52%, transparent 87%),
+    repeating-linear-gradient(115deg, #ffcc630a 0 10px, #ffcc6338 11px 22px);
+  border: 1px solid #ffffff25;
+  border-radius: 12px;
+  padding: 15px 19px;
+}
+.ot-head > div:last-child {
+  flex-direction: column;
+  align-items: end;
+}
+.ot-head small,
+.ot-head b {
+  color: #ffd172;
+}
+.ot-head b {
+  font: italic 800 29px 'Barlow Condensed';
+}
+#dispatch .ot-head h2 {
+  font-size: 44px;
+  line-height: 1;
+  margin: 4px 0 0;
+}
+.ot-rules {
+  justify-content: center;
+  gap: 26px;
+  margin: 14px auto;
+  font-size: 14px;
+}
+.ot-rules b:first-child {
+  color: #61ffda;
+}
+.ot-rules b:nth-child(2) {
+  color: #ffca5b;
+}
+.ot-rules b:last-child {
+  color: #8cc8ff;
+}
+.ot-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.ot-stage {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #ffffff25;
+  border-radius: 13px;
+  padding: 15px;
+  background: #070e1c91;
+}
+.ot-stage svg {
+  width: 100%;
+  margin-bottom: 10px;
+  border-radius: 7px;
+  background-color: #122031;
+  background-image:
+    linear-gradient(#c9dcff09 1px, transparent 1px),
+    linear-gradient(90deg, #c9dcff09 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.ot-stage small {
+  color: var(--tone);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+}
+.ot-stage h3 {
+  font: italic 800 26px/1.1 'Barlow Condensed';
+  text-transform: uppercase;
+  margin: 5px 0 13px;
+}
+.ot-values strong {
+  font: italic 700 22px 'Barlow Condensed';
+}
+.ot-values span {
+  color: #b4c3d6;
+  font-size: 13px;
+}
+#dispatch .ot-stage p {
+  flex: 1;
+  margin: 5px 0 14px;
+}
+#dispatch .ot-stage button {
+  margin-top: 11px;
+  min-height: 44px;
+  font-weight: 700;
+  --ink: var(--tone);
+}
+.ot-result > small:first-child {
+  margin: 24px auto 0;
+  color: #ffcd63;
+}
+#overtime {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 10px;
+  font: italic 800 21px 'Barlow Condensed';
+  font-variant-numeric: tabular-nums;
+  margin-top: 7px;
+  padding: 8px 11px 11px;
+  position: relative;
+  overflow: hidden;
+  background: #081324ed;
+  border-color: #fff4;
+}
+#overtime::after,
+#otCombo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--tone);
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+}
+#overtime #otCombo {
+  position: relative;
+  color: #ffcb6b;
+  padding: 0 3px 2px;
+}
+#otCombo::after {
+  height: 2px;
+  transform: scaleX(var(--timer));
+  background: #ffcb6b;
+}
+#otGuide {
+  color: var(--tone);
+  font: 700 13px Barlow;
+}
+#overtime:disabled {
+  cursor: default;
+}
+@media (max-width: 720px) {
+  .ot-stages {
+    grid-template-columns: 1fr;
+  }
+  .ot-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: 4px 12px;
+  }
+  .ot-stage svg {
+    grid-column: 2;
+    grid-row: 1/4;
+    align-self: center;
+    margin: 0;
+  }
+  .ot-stage h3 {
+    margin: 0;
+  }
+  #dispatch .ot-stage p,
+  .ot-stage button,
+  .ot-stage small:last-of-type {
+    grid-column: 1/-1;
+  }
+  #dispatch .ot-stage p {
+    margin-bottom: 3px;
+  }
+  #dispatch .ot-stage button {
+    margin-top: 6px;
+  }
+  .ot-head {
+    padding: 10px 12px;
+  }
+  .ot-head small {
+    font-size: 10px;
+  }
+  #dispatch .ot-head h2 {
+    font-size: 34px;
+  }
+  .ot-rules {
+    font-size: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ot-values {
+    justify-content: start;
+    gap: 9px;
+  }
+}
+@media (max-width: 590px), (max-height: 520px) {
+  #overtime {
+    font-size: 18px;
+    padding: 5px 8px 7px;
+    gap: 7px;
+  }
+}
+#hud:has(#overtime:not([hidden])) #points {
+  display: none;
+}

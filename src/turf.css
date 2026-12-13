@@ -1,0 +1,226 @@
+#turfBadge,
+.turf-tally,
+.turf-tally span,
+.course-info,
+.backers,
+#dispatch .districts button,
+#dispatch .backers button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#turfBadge {
+  margin-top: 6px;
+  border-radius: 7px;
+  background: #081421ed;
+  padding: 7px 10px;
+  font-size: 14px;
+  gap: 8px;
+}
+#turfBadge span {
+  display: flex;
+}
+#turfBadge svg,
+.turf-tally svg,
+#dispatch .districts svg,
+#dispatch .backers svg {
+  stroke: none;
+  width: 24px;
+  flex-shrink: 0;
+}
+#turfName,
+.turf-tally strong,
+.course-info small,
+.course-info b,
+#dispatch .districts small,
+#dispatch .backers b {
+  color: var(--team);
+}
+#turfInfo {
+  font-weight: 600;
+}
+.turf-tally {
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 17px;
+}
+.turf-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr);
+  gap: 26px;
+}
+.districts {
+  display: grid;
+  gap: 7px;
+}
+#dispatch .districts button,
+#dispatch .backers button {
+  padding: 10px 12px;
+  text-align: left;
+  background: #081320c9;
+  border-color: #ffffff21;
+}
+#dispatch .districts button[aria-pressed='true'],
+#dispatch .districts button:hover,
+#dispatch .backers button:enabled:hover {
+  border-color: var(--team);
+  background: color-mix(in srgb, var(--team) 12%, #081320);
+}
+#dispatch .districts strong {
+  margin-left: auto;
+  font-size: 14px;
+  color: #b9c9d9;
+}
+#dispatch .districts small,
+#dispatch .backers small {
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  margin-top: 3px;
+}
+#dispatch .backers small {
+  color: #bccee1;
+}
+#dispatch .backers button {
+  flex: 1;
+  gap: 9px;
+  border-color: color-mix(in srgb, var(--team) 60%, transparent);
+}
+#dispatch .backers button:disabled {
+  opacity: 0.6;
+  border-color: #ffffff28;
+}
+.course-info {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.course-info h2,
+.course-info b {
+  font: italic 800 32px/1 'Barlow Condensed';
+  margin-top: 3px;
+}
+.course-map {
+  position: relative;
+  background: radial-gradient(ellipse at 60% 48%, #11283b, #070f19);
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid #ffffff14;
+}
+.course-map span,
+.course-map strong {
+  position: absolute;
+  background: #060c18dc;
+  color: #c5d4e5;
+  bottom: 7px;
+  font-size: 12px;
+  padding: 4px 7px;
+  border-radius: 5px;
+}
+.course-map span {
+  left: 7px;
+}
+.course-map strong {
+  right: 7px;
+}
+.turf-plan {
+  width: 100%;
+  display: block;
+}
+#dispatch .race-detail p {
+  margin: 10px 0;
+}
+#dispatch [data-act='visitPit'] {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px;
+  color: var(--team);
+  font-weight: 700;
+  font-size: 14px;
+}
+#dispatch .turf-note {
+  color: #b4c6d6;
+}
+.race-receipt svg {
+  width: 50px;
+  margin: 20px auto 10px;
+}
+@media (max-width: 680px) {
+  #dispatch .dispatch-shell nav {
+    gap: 7px;
+  }
+  #dispatch .dispatch-shell nav button {
+    font-size: clamp(11px, 3.35vw, 14px);
+  }
+  .turf-tally {
+    font-size: 12px;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .turf-tally span {
+    gap: 4px;
+  }
+  .turf-tally svg {
+    width: 16px;
+  }
+  .turf-body {
+    display: block;
+  }
+  .districts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  #dispatch .districts button,
+  #dispatch .backers button {
+    font-size: 14px;
+    padding: 8px;
+    gap: 6px;
+  }
+  #dispatch .districts svg,
+  #dispatch .backers svg {
+    width: 17px;
+  }
+  #dispatch .districts small,
+  #dispatch .backers small {
+    font-size: 9px;
+  }
+  #dispatch .districts strong {
+    display: none;
+  }
+  .course-info h2,
+  .course-info b {
+    font-size: 26px;
+  }
+  .turf-plan {
+    height: 132px;
+  }
+  #dispatch .turf-note {
+    font-size: 12px;
+  }
+  #turfBadge {
+    font-size: 12px;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  #turfBadge svg {
+    width: 17px;
+  }
+  #turfBadge kbd {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .turf-tally svg,
+  #dispatch .districts svg,
+  #dispatch .backers svg {
+    display: none;
+  }
+}
+#turfBadge,
+#dispatch button {
+  -webkit-tap-highlight-color: transparent;
+}
+#turfBadge:active,
+#dispatch .districts button:active {
+  border-color: var(--team);
+}

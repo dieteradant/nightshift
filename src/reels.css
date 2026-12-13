@@ -1,0 +1,220 @@
+#reels {
+  --film: #ffd57a;
+  width: min(560px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  color: #f6f7ff;
+  padding: 24px;
+  border: 1px solid #ffffff30;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 86% 0%, #48335360, transparent 58%),
+    linear-gradient(150deg, #1b2031, #0a101c);
+  touch-action: pan-y;
+  box-shadow: 0 24px 80px #020415c2;
+}
+#reels::backdrop {
+  background: #040919b0;
+  backdrop-filter: blur(9px);
+}
+#reels button {
+  font: 700 14px Barlow;
+  padding: 8px 13px;
+}
+#reels button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#reels button:hover:not(:disabled),
+#reels button:focus-visible {
+  border-color: var(--film);
+}
+#reels button[data-close] {
+  font: 500 24px/1 Barlow;
+  width: 32px;
+  height: 32px;
+  padding: 0 0 3px;
+  border-radius: 50%;
+}
+#reels svg {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  width: 26px;
+  height: 26px;
+}
+.reel-top,
+.reel-title,
+.reel-list > div,
+.reel-ticket,
+.reel-top > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.reel-top > div,
+.reel-ticket small {
+  font: 700 12px Barlow;
+  text-transform: uppercase;
+  letter-spacing: 1.75px;
+  color: var(--film);
+}
+.reel-title h2 {
+  line-height: 1;
+  font-size: clamp(44px, 8vw, 62px);
+}
+.reel-title {
+  margin: 8px 0;
+}
+.reel-title strong {
+  color: var(--film);
+  font: italic 800 34px 'Barlow Condensed';
+}
+.reel-title span {
+  font-size: 21px;
+  color: #aab7ca;
+}
+#reels p {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 10px 0 16px;
+}
+.reel-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#reels .reel-tabs button {
+  padding: 9px 0;
+  gap: 3px;
+}
+.reel-tabs span {
+  font-size: 12px;
+  color: #b9c9de;
+}
+#reels [aria-pressed='true'] {
+  color: var(--film);
+  border-color: #ffd57aad;
+  background: #f9ae3714;
+}
+#reels [aria-pressed='true'] span {
+  color: inherit;
+}
+.reel-list > div {
+  border-bottom: 1px solid #ffffff17;
+  padding: 10px 0;
+  min-height: 58px;
+}
+.reel-list > div > div {
+  flex: 1;
+}
+.reel-list b {
+  font: italic 700 20px 'Barlow Condensed';
+  color: var(--film);
+  width: 24px;
+  text-align: center;
+}
+.reel-list .developed,
+.reel-list .developed b {
+  color: #69ffda;
+}
+.reel-list strong,
+.reel-list span,
+.reel-ticket span,
+.reel-ticket strong {
+  display: block;
+}
+.reel-list span,
+.reel-ticket span {
+  color: #bbcadc;
+  font-size: 14px;
+  line-height: 1.3;
+  margin-top: 3px;
+}
+.reel-list button {
+  color: var(--film);
+}
+.reel-ticket {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 16px;
+  margin-top: 16px;
+  background: linear-gradient(120deg, #5d3925, #362132 60%, #271e33);
+  border-radius: 8px;
+}
+.reel-ticket::before,
+.reel-ticket::after {
+  content: '';
+  position: absolute;
+  inset: 5px 6px auto;
+  height: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    #090e19 0 10px,
+    transparent 10px 17px
+  );
+}
+.reel-ticket::after {
+  top: auto;
+  bottom: 5px;
+}
+.reel-ticket strong {
+  font: italic 800 28px 'Barlow Condensed';
+  text-transform: uppercase;
+}
+.reel-ticket button:enabled {
+  color: #1e1120;
+  background: var(--film);
+}
+#reels .reel-brief {
+  margin-bottom: 0;
+}
+#reelMenu {
+  color: #ffd57a;
+}
+#menu #playOptions {
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 560px), (max-height: 690px) {
+  #reels {
+    padding: 15px;
+  }
+  #reels .reel-tabs button {
+    font-size: 13px;
+  }
+  #reels p {
+    font-size: 14px;
+    margin: 6px 0 12px;
+  }
+  .reel-list > div {
+    padding: 8px 0;
+    gap: 6px;
+    min-height: 50px;
+  }
+  .reel-list span,
+  .reel-ticket span {
+    font-size: 13px;
+  }
+  .reel-list strong {
+    font-size: 15px;
+  }
+  .reel-ticket {
+    padding: 15px 10px;
+    margin-top: 10px;
+    gap: 6px;
+  }
+  .reel-ticket small {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  #reels button {
+    padding: 8px;
+  }
+  #menu #playOptions button {
+    font-size: 13px;
+    padding: 10px 2px;
+  }
+}

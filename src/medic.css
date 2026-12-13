@@ -1,0 +1,201 @@
+.rescue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 12px;
+  padding: 12px 5%;
+  margin-bottom: 12px;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 98px, #afefff0a 99px 101px),
+    radial-gradient(ellipse at 75% 30%, #194566, #0a182a 65%);
+}
+.rescue-head svg {
+  width: 39%;
+  max-width: 245px;
+}
+.rescue-head small,
+.rescue-head b {
+  color: #74dfff;
+}
+.rescue-head h2 {
+  font-size: clamp(28px, 5vw, 41px);
+  margin: 2px 0 5px;
+}
+.rescue-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#dispatch .rescue-list button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  justify-items: start;
+  padding: 14px 18px;
+  gap: 4px;
+  background: #081421;
+  border: 1px solid #ffffff25;
+  text-align: left;
+}
+#dispatch .rescue-list button:is(:hover, :focus-visible) {
+  border-color: #74dfff;
+  background: #132b40;
+}
+.rescue-list b,
+.rescue-list strong {
+  font: italic 800 24px/1 'Barlow Condensed';
+}
+.rescue-list strong {
+  color: #74dfff;
+}
+.rescue-list small {
+  margin-left: 10px;
+  color: #a5bdd6;
+  letter-spacing: 1px;
+}
+.rescue-list span:last-child {
+  grid-column: 1/-1;
+  color: #c1cedd;
+  font-size: 14px;
+  font-weight: 500;
+}
+#objective #medicIcon,
+#hud.on-call #objective > svg:first-child,
+.on-call footer > span:last-child {
+  display: none;
+}
+#hud.on-call #objective #medicIcon {
+  display: block;
+  color: #74dfff;
+  stroke: currentColor;
+}
+#hud.on-call #objective {
+  --a: #74dfff;
+  pointer-events: auto;
+  cursor: pointer;
+}
+@media (max-width: 680px) {
+  #dispatch .dispatch-shell nav {
+    gap: 8px;
+    justify-content: space-between;
+  }
+  #dispatch .dispatch-shell nav button {
+    font-size: clamp(11px, 3.55vw, 14px);
+  }
+  .rescue-list {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  #dispatch .rescue-list button {
+    padding: 10px 12px;
+  }
+  .rescue-head b {
+    font-size: 13px;
+  }
+  #hud.on-call #objective {
+    max-width: calc(100vw - 120px);
+  }
+  #hud.on-call #objective #medicIcon {
+    display: none;
+  }
+  #hud.on-call #task {
+    font-size: 13px;
+  }
+}
+#siren {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #bac6d8;
+  background: #081421ef;
+  border: 1px solid #ffffff33;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+#siren[aria-pressed='true'] {
+  color: #87e8ff;
+  border-color: #70d7ff70;
+}
+#siren svg {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 680px) {
+  #siren kbd {
+    display: none;
+  }
+  #siren {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+}
+.units {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+#dispatch .units button {
+  background: #071423;
+  color: #bac6d8;
+  border: 1px solid #ffffff20;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 15px;
+}
+#dispatch .units [aria-pressed='true'] {
+  background: #153145;
+  border-color: #74dfff88;
+  color: #74dfff;
+}
+#dispatch .units [data-act='fire'][aria-pressed='true'] {
+  background: #402322;
+  border-color: #ff975e99;
+  color: #ffad7e;
+}
+.fire-board .rescue-head {
+  background:
+    repeating-linear-gradient(115deg, transparent 0 98px, #ffac7b0a 99px 101px),
+    radial-gradient(ellipse at 75% 30%, #78363b, #27151d 65%);
+}
+.fire-board .rescue-head :is(small, b),
+.fire-board strong {
+  color: #ffad7e;
+}
+#dispatch .fire-board .rescue-list button:is(:hover, :focus-visible) {
+  background: #352128;
+  border-color: #ff975e;
+}
+#hud.fire-call #objective {
+  --a: #ff9957;
+}
+#hud.fire-call #objective #medicIcon {
+  color: #ff9957;
+}
+#hud.fire-call [data-key='brake'] {
+  font-size: 15px;
+  color: #99eaff;
+}
+#objective #patrolIcon,
+#hud.on-patrol #objective #medicIcon {
+  display: none;
+}
+#hud.on-patrol #objective #patrolIcon {
+  display: block;
+  stroke: currentColor;
+}
+@media (max-width: 680px) {
+  #hud.on-patrol #objective #patrolIcon {
+    display: none;
+  }
+  #dispatch .units button {
+    padding: 8px;
+    flex: auto;
+    font-size: 13px;
+  }
+}
