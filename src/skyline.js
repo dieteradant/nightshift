@@ -213,41 +213,48 @@ export class Skyline {
     this.gl = gl
     this.cache = new Map()
   }
-  draw(view, origin) {
-    const gl = this.gl,
-      active = new Set()
-    gl.uniform2f(origin, 0, 0)
-    if (gap(view, span) < Math.hypot(view.w, view.h) / 2 + 430) {
-      if (!this.bridge) {
-        const data = deckMesh()
-        this.bridge = { buffer: gl.createBuffer(), count: data.length / 11 }
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bridge.buffer)
-        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
-      }
+  // The bridge deck is painted in 2D. Only its depth goes in here.
+  span(view, origin) {
+    const gl = this.gl
+    if (gap(view, span) >= Math.hypot(view.w, view.h) / 2 + 430) return
+    if (!this.bridge) {
+      const data = deckMesh()
+      this.bridge = { buffer: gl.createBuffer(), count: data.length / 11 }
       gl.bindBuffer(gl.ARRAY_BUFFER, this.bridge.buffer)
-      this.bind()
-      gl.colorMask(false, false, false, false)
-      gl.drawArrays(gl.TRIANGLES, 0, this.bridge.count)
-      gl.colorMask(true, true, true, true)
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
     }
-    for (const lot of visible(view, 'lots', 105)) {
-      let item = this.cache.get(lot)
-      if (!item) {
-        const mesh = build(lot)
-        item = { buffer: gl.createBuffer(), count: mesh.length / 11 }
-        gl.bindBuffer(gl.ARRAY_BUFFER, item.buffer)
-        gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW)
-        this.cache.set(lot, item)
-      }
-      active.add(lot)
+    gl.uniform2f(origin, 0, 0)
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bridge.buffer)
+    this.bind()
+    gl.colorMask(false, false, false, false)
+    gl.drawArrays(gl.TRIANGLES, 0, this.bridge.count)
+    gl.colorMask(true, true, true, true)
+  }
+  // Reach past the frame far enough for shadows that fall into it.
+  gather(view) {
+    const gl = this.gl
+    const active = new Set(visible(view, 'lots', 280))
+    for (const lot of active) {
+      if (this.cache.has(lot)) continue
+      const mesh = build(lot)
+      const item = { buffer: gl.createBuffer(), count: mesh.length / 11 }
       gl.bindBuffer(gl.ARRAY_BUFFER, item.buffer)
-      this.bind()
-      gl.drawArrays(gl.TRIANGLES, 0, item.count)
+      gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW)
+      this.cache.set(lot, item)
     }
     for (const [lot, item] of this.cache)
       if (!active.has(lot)) {
         gl.deleteBuffer(item.buffer)
         this.cache.delete(lot)
       }
+  }
+  draw(origin) {
+    const gl = this.gl
+    gl.uniform2f(origin, 0, 0)
+    for (const item of this.cache.values()) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, item.buffer)
+      this.bind()
+      gl.drawArrays(gl.TRIANGLES, 0, item.count)
+    }
   }
 }

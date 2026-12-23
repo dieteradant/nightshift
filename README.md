@@ -65,11 +65,12 @@ Start on Broadway just north of West 47th Street. Hold W to collect the first pa
 | X on a local train | Request or cancel the next stop |
 | I or River ferries in the pause menu | Board a ferry, take the helm or return to the last pier |
 | U or Night bus in the pause menu | Ride or drive a downtown bus |
-| Tab or minimap | City map and Central Park landmarks |
+| Tab or minimap | City map and Central Park landmarks. Click the map to drop a pin. |
 | C | Visit the reservoir or return to your departure point |
 | 2 | Local two-player matches |
 | Esc | Pause, resume, or access restart |
-| M | Toggle game sound, initially muted |
+| M | Toggle game sound. It starts muted and remembers your choice. |
+| O or Settings in the pause menu | Volume, weather, graphics, camera shake and rumble |
 | N or the station display | Open or close the in-car FM tuner |
 | [ and ] | Tune to the previous or next unlocked station without pausing |
 
@@ -78,6 +79,37 @@ The map shows Broadway in gray where you can drive. The amber section marks the 
 Press F while driving to stop and get out. Press F again during braking to cancel. Walk up to a car and press F when the mint corners appear. You can take moving traffic, taxis and police cruisers. Cars you leave behind stay parked and appear in amber on your map while you walk. Changing cars keeps your delivery progress and any active police pursuit.
 
 Touch devices have on-screen controls. Tap Exit car or the entry button above the directional controls to switch vehicles. Hold Run while walking to sprint. P is the handbrake. N₂O is nitro.
+
+### Waypoints
+
+Open the map with **Tab** and click any street to drop a pin. The pink route follows real streets across Manhattan and uses the Brooklyn Bridge to change boroughs. Your delivery waits while the pin is active. Choose the pin again or press **Remove pin** to clear it. Pins are saved with your shift and are unavailable during jobs.
+
+### Controllers
+
+Connect a standard gamepad and press any button. The left stick steers in proportion and moves through menus.
+
+| Button | Action |
+| --- | --- |
+| RT / LT | Accelerate / brake and reverse |
+| Left stick | Steer or walk |
+| A | Nitro or sprint, select in menus |
+| X | Handbrake or punch |
+| Y | Enter or exit |
+| B | Horn, close menus |
+| LB / RB | Power-up / crew |
+| L3 / R3 | Siren / hitch |
+| D-pad | Dispatch, supplies and radio stations |
+| View / Menu | Map / pause |
+
+In split-screen one controller drives as player two. With two controllers each player gets one. Layouts match Xbox names. Controllers that the browser does not report with a standard layout are ignored.
+
+### Weather and close calls
+
+Showers pass through during a shift and leave the streets wet. Rain changes how the city looks and sounds, not how cars handle. Choose **Clear** or **Rain** in Settings to keep one kind of weather.
+
+Outside jobs, pass close to moving traffic at speed without touching it to score a close call and refill some nitro. Calls in quick succession are worth up to five times as much.
+
+Settings are stored in the browser on this device. Camera shake and rumble start off if your system asks for reduced motion. **Sharp** graphics always uses full resolution with moonlight shadows and glowing lights. **Fast** turns those effects off and lowers the resolution. **Auto** starts sharp and steps down only when the frame rate drops.
 
 ## Local two-player matches
 
@@ -663,7 +695,7 @@ Broadway crosses the street grid diagonally and splits into the plazas alongside
 
 The included graphics pack contains 14 rooftop views, seven street textures, vehicle and paving sheets and seven walking poses for each of 20 pedestrians. The renderer adds shadows, headlight beams, brake lights and patrol lights. The game advances poses with distance traveled as they follow the sidewalks, cross with the signals and circulate around Times Square. Two short animation loops animate spectators on the red steps, the performance circle and the southern plaza. You can drive onto sidewalks and across the plazas. Pedestrians in your path sprint aside and then rejoin their usual routes. A hit triggers a short flash, a visible tumble and a brief pause before the pedestrian returns to walking. Only individual walkers can react. People in the plaza loops are scenery. The car keeps moving. The ground floors of the 3D buildings and the map edges remain solid. Some background people and parked vehicles remain static. Outer blocks reuse textures.
 
-WebGL 2 renders the buildings as depth-tested, stepped meshes with lit façades, projecting ledges and rooftop equipment. The renderer maps 20 wall textures onto towers and storefronts. Heights and footprints are estimates. The projection is centered on the car so the roofs move against the ground without hiding the driver. Canvas 2D handles the street imagery, gameplay, traffic, moving pedestrians, and lighting. If WebGL 2 is unavailable the city remains playable in 2D.
+WebGL 2 renders the buildings as depth-tested, stepped meshes with lit façades, projecting ledges and rooftop equipment. The renderer maps 20 wall textures onto towers and storefronts. Heights and footprints are estimates. The scene is drawn into a high dynamic range buffer, so windows, signs and lamps bloom before one exposure curve and color grade finish the frame. A shadow map gives the towers moonlight shadows, and walls pick up the color of the street in front of them. Browsers that draw without a graphics card skip these effects. The projection is centered on the car so the roofs move against the ground without hiding the driver. Canvas 2D handles the street imagery, gameplay, traffic, moving pedestrians, and lighting. If WebGL 2 is unavailable the city remains playable in 2D.
 
 Sixteen 3D displays around Times Square cycle through seven animated designs. Each sequence uses seven frames with interpolation and staggered transitions. The same frames light the glass below each screen, reflect across passing cars and produce a textured reflection on the pavement. Headlights and brake lights shine onto the street through a grain pattern fixed to the asphalt. Traffic and patrol cars also show when they brake. The reflections are simulated. The displays and their light pause with the game. See scripts/billboards.mjs for extraction and src/billboards.js for playback and lighting.
 

@@ -171,6 +171,7 @@ import {
   broadwayPoint,
 } from './broadway.js'
 import { network } from './navigation.js'
+import { arrival, snapToStreet, waypointRoute } from './waypoint.js'
 export { W, H, RX, RY, ROWS }
 export const COLS = 5,
   ENDX = W * (COLS - 1),
@@ -200,7 +201,9 @@ const sign = Math.sign
 const braking = new Set(['brake'])
 
 const streetRoute = network(COLS, ROWS)
+export const pinStreet = (q) => snapToStreet(q, streetRoute)
 export function route(p, goal) {
+  if (goal.way) return waypointRoute(p, goal, streetRoute)
   if (goal.cabPath) return [p, ...goal.cabPath, goal]
   if (goal.patrol) return patrolRoute(p, goal)
   if (goal.road && !p.deck) return taxiRoute(p, goal)
@@ -305,6 +308,7 @@ export class Game {
     this.bursts = []
     this.firesOut = 0
     this.crossings = 0
+    this.waypoint = null
     this.ferry = null
     this.turf = standings()
     this.pitReady = []
@@ -834,6 +838,29 @@ export class Game {
     clearArrival(this.visitors, this.p)
     this.onEvent('checkpoint', returning ? 'Back on route' : target.name)
   }
+  // Drop a pin on the nearest street, or pass null to remove it.
+  setWaypoint(q) {
+    if (this.contract || this.match) return false
+    const pin = q && pinStreet(q)
+    if (q && !pin) return false
+    if (pin && core(pin)) {
+      const { i, j, dx, dy } = local(pin)
+      pin.name =
+        Math.abs(dx) > 1 && Math.abs(dy) > 1
+          ? pin.y < parkBottom
+            ? 'Central Park'
+            : 'Broadway'
+          : Math.abs(dx) < Math.abs(dy)
+            ? pin.y < parkBottom
+              ? { 0: 'Columbus Ave', 1: 'Central Park West' }[i] || '5th Ave'
+              : streets[i]
+            : street(j)
+    }
+    this.waypoint = pin || null
+    this.findBay = false
+    this.vitals.track = null
+    return true
+  }
   get jobCount() {
     return jobs.length
   }
@@ -857,6 +884,7 @@ export class Game {
     if (this.encounters.active) return sceneGoal(this)
     if (drivingTow(this)) return towGoal(this)
     if (this.hitched) return destination(this.hitched).bay
+    if (this.waypoint && !this.room && !this.p.boat) return this.waypoint
     if (
       this.done ||
       this.returnPoint ||
@@ -910,6 +938,14 @@ export class Game {
       this.encounters.active
     )
       return
+    if (this.waypoint) {
+      // Courier progress waits until the pin is reached or removed.
+      if (this.goal === this.waypoint && dist(this.p, this.goal) < arrival) {
+        this.waypoint = null
+        this.onEvent('checkpoint', 'You have arrived')
+      }
+      return
+    }
     if (!this.goal || dist(this.p, this.goal) > 68) return
     if (++this.stop === this.total) {
       const cash = 500 * (this.job + 1) + this.bonus
@@ -1000,7 +1036,7 @@ export class Game {
       slide = disabled || keys.has('brake')
     const turn = coupling
       ? 0
-      : Number(keys.has('right')) - Number(keys.has('left'))
+      : Number(keys.has('right')) - Number(keys.has('left')) || keys.steer || 0
     let f = p.vx * Math.sin(p.a) - p.vy * Math.cos(p.a)
 
     const boost =

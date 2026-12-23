@@ -6,6 +6,7 @@ import { dropRadius, ownerOf } from './boost.js'
 
 const marks = crews.map((c) => new Path2D(c.mark))
 const tau = Math.PI * 2
+export const pinColor = '#ff86d6'
 export function targetColor(g) {
   if (g.vitals?.track?.startsWith('amnesty@')) return '#66cdff'
   if (g.ferry) return ferries[g.ferry.line].color
@@ -17,6 +18,7 @@ export function targetColor(g) {
       ? '#58ffda'
       : '#ff8466'
   if (g.rescue) return g.rescue.kind === 'fire' ? '#ff914b' : '#74dfff'
+  if (g.waypoint && g.goal === g.waypoint) return pinColor
   const r = g.boostRun
   if (r) return crews[r.taken ? r.buyer : ownerOf(r.buyer)].color
 }

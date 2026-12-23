@@ -61,6 +61,7 @@ function objective(g) {
   if (g.hitched) return 'Free haul · Trailer 0' + (g.hitched.cargoId + 1)
   if (g.taxi) return 'Taxi · ' + g.phase
   const c = g.contract
+  if (!c && g.waypoint) return 'Pin · ' + g.waypoint.name
   return c
     ? c.job.name + ' · ' + Math.ceil(timeLeft(c)) + 's left'
     : g.room || g.p.boat || g.returnPoint || g.done || !core(g.p)

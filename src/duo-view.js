@@ -280,13 +280,17 @@ export function localPlay(renderer, sound, toggleSound, onReturn) {
   const views = panes.map(playerView)
   const keys = [new Set(), new Set()],
     wins = [0, 0]
+  const padButtons = []
   let match,
     event = 'race',
     response = 'patrol',
     acc = 0,
     first = true
   function clear() {
-    for (const k of keys) k.clear()
+    for (const k of keys) {
+      k.clear()
+      k.steer = 0
+    }
     if (match) for (const g of match.drivers) g.action = false
     for (const button of root.querySelectorAll('.pressed'))
       button.classList.remove('pressed')
@@ -486,6 +490,24 @@ export function localPlay(renderer, sound, toggleSound, onReturn) {
       menu()
     },
     pause,
+    get playing() {
+      return root.open && cover.hidden
+    },
+    pad(i, pad, pads) {
+      const driver = match.drivers[i]
+      pads.drive('duo' + i, pad, keys[i], !driver.p.onFoot)
+      if (!pad) return
+      const held = (n) => pad.buttons[n]?.pressed
+      const before = (padButtons[i] ??= {})
+      const once = (n, act) => {
+        if (held(n) && !before[n]) act()
+        before[n] = held(n)
+      }
+      once(3, () => match.use(i))
+      once(1, () => match.signal(i))
+      once(8, () => match.reset(i))
+      once(9, menu)
+    },
     key(e, down) {
       if (down && (e.ctrlKey || e.altKey || e.metaKey)) return
       if (e.code === 'Escape') {

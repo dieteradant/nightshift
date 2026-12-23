@@ -14,6 +14,8 @@ import { materials, wallNames, wallWidth, wallHeight } from './facades.js'
 import { plans, approachPlan, outline } from './lots.js'
 import { ROWS, firstRow } from './broadway.js'
 import { W, H, random } from './game.js'
+import { Post } from './post.js'
+import { Moon, moonlight } from './moonlight.js'
 
 const accents = [
   [0.41, 0.64, 1],
@@ -36,21 +38,22 @@ const accents = [
 // to the same tilted projection as the terrain without reshaping any lot.
 const vertex = `#version 300 es
 ${projection}
-in vec3 position;
-in vec2 uv;
-in vec3 attributes;
-in vec3 color;
+layout(location=0) in vec3 position;
+layout(location=1) in vec2 uv;
+layout(location=2) in vec3 attributes;
+layout(location=3) in vec3 color;
 uniform vec2 origin;
 out vec2 screenDelta;
 out float floorHeight;
 uniform float driverLift;
 out float aboveEye;
 out vec2 tex;
-out vec3 detail,tint;
+out vec3 detail,tint,world;
 void main(){
+  world=vec3(position.xy+origin,position.z);
   floorHeight=position.z;
   aboveEye=position.z-camera.z;
-  gl_Position=project(vec3(position.xy+origin,position.z));
+  gl_Position=project(world);
   screenDelta=gl_Position.xy*extent*vec2(.5,-.5)-(eye-focus-vec2(0.,driverLift))*gl_Position.w;
   tex=uv;
   detail=attributes;
@@ -64,8 +67,12 @@ in float floorHeight;
 in float aboveEye;
 uniform vec2 heading;
 uniform float parkBlend;
-in vec3 detail,tint;
+in vec3 detail,tint,world;
 out vec4 outColor;
+${moonlight}
+uniform sampler2D groundTex;
+uniform vec4 source;
+uniform float wet;
 uniform sampler2D rooftops;
 uniform highp sampler2DArray facades;
 uniform float clock;
@@ -76,10 +83,23 @@ float hash(vec2 p){
   v+=dot(v,v.yzx+33.33);
   return fract((v.x+v.y)*v.z);
 }
+// The painted street, blurred: lamps, signs and headlights near a point.
+vec3 street(vec2 p,float blur){
+  vec3 c=textureLod(groundTex,.5+(p-source.xy)/source.zw,blur).rgb;
+  return c*c;
+}
+float stains(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
 float band(float x,float edge,float aa){return smoothstep(0.,max(.004,aa),edge-abs(x));}
 void main(){
   float mat=detail.x;
   vec3 c=tint;
+  vec3 n=normalize(cross(dFdy(world),dFdx(world)));
+  float moonShade=moonlit(world+n*2.);
+  bool roof=mat<.5||mat>6.5;
   if(mat<.5){
     // Project the matched portion of the Aerial onto the top of each terrace.
     vec3 photo=texture(rooftops,tex).rgb;
@@ -93,6 +113,9 @@ void main(){
     vec3 spill=textureLod(facades,address,4.0).rgb;
     float shade=detail.z*(.85+.15*smoothstep(.0,.11,tex.y));
     c=(photo*.98+spill*spill*.22)*shade;
+    // Lit rooms burn brighter than the exposure of the source image.
+    float lit=max(photo.r,max(photo.g,photo.b));
+    c*=.84+.95*smoothstep(.42,.95,lit);
     // Anchor the floor bands in world height even on tall, narrow crops.
     // Fade the added mullions when a bay projects to just a few pixels.
     if(mat>.9 && floorHeight>38. && tint.x>=0.){
@@ -105,7 +128,7 @@ void main(){
       float room=hash(floor(bay)+detail.y*53.+tint.x*19.);
       vec3 lamp=mix(vec3(.92,.62,.27),vec3(.46,.69,.94),step(.93,room));
       c*=1.-amount*(1.-panes)*.27;
-      c+=amount*panes*smoothstep(.72,.93,room)*lamp*(.28+spill*.34);
+      c+=amount*panes*smoothstep(.72,.93,room)*lamp*(.42+spill*.5);
     }
     // On signed walls, tint encodes the panel index, UV centre and radius.
     // A coarse mip of the same two frames lights glass and storefronts.
@@ -133,7 +156,7 @@ void main(){
   } else if(mat<4.5){
     float d=length(tex-.5);
     float pulse=smoothstep(.72,1.,sin(clock*3.1+detail.y));
-    c=tint*(.39+pulse)*(.3+1.6*exp(-d*5.));
+    c=tint*(.39+pulse*2.2)*(.3+1.6*exp(-d*5.));
   } else if(mat>6.5){
     // Tar seams, gravel and a metal flashing strip follow each lot's edge.
     vec2 grid=fract(tex/vec2(18.,38.));
@@ -152,8 +175,53 @@ void main(){
     vec3 led=mix(a,b,pair.z);
     vec2 edge=min(tex,1.-tex)*vec2(2.3,1.);
     float border=smoothstep(.012,.036,min(edge.x,edge.y));
-    c=mix(vec3(.032,.035,.05),led*(1.16+.13*led),border);
+    c=mix(vec3(.032,.035,.05),led*(1.05+.75*led),border);
   }
+#ifndef PLAIN
+  if(roof){
+    // Roofs live on moonlight. Their rims pick up the street below.
+    float inside=detail.z;
+    // Years of weather leave wide stains and dark runs along the seams.
+    float age=stains(world.xy*.013)*.6+stains(world.xy*.047+9.)*.4;
+    c=mix(vec3(dot(c,vec3(.33,.5,.17))),c,.8)*(.66+.62*age);
+    c*=mix(.46,1.34,moonShade)*mix(vec3(.9,.97,1.16),vec3(1.),.25);
+    // A few skylights over stairwells and top floor studios.
+    vec2 plot=world.xy/vec2(118.,96.);
+    float pick=hash(floor(plot)+17.);
+    if(pick>.8&&inside>.24){
+      vec2 room=vec2(8.+6.*fract(pick*91.),5.5+3.*fract(pick*53.));
+      vec2 at=(fract(plot)-.5-.36*(vec2(fract(pick*37.),fract(pick*71.))-.5))*vec2(118.,96.);
+      vec2 q=abs(at);
+      float aa=max(fwidth(at.x),.05);
+      float shape=1.-smoothstep(0.,aa,max(q.x-room.x,q.y-room.y));
+      float curb=1.-smoothstep(0.,aa,max(q.x-room.x-1.6,q.y-room.y-1.6));
+      float bars=smoothstep(.3,.3+aa,min(abs(fract(at.x/5.)-.5)*5.,abs(at.y)));
+      vec3 warm=mix(vec3(1.15,.74,.34),vec3(.5,.82,1.1),step(.965,pick));
+      float halo=exp(-max(max(q.x-room.x,q.y-room.y),0.)*.11);
+      c+=warm*warm*halo*.1;
+      c=mix(c,vec3(.16,.17,.2)*(.5+moonShade),curb);
+      c=mix(c,warm*(.62+.5*stains(at*.4+pick*50.))*(.35+.65*bars),shape);
+    }
+    c*=.72+.28*smoothstep(0.,.16,inside);
+    c+=street(world.xy,6.)*vec3(.5)*exp(-max(aboveEye,0.)*.0035)*(1.-smoothstep(0.,.3,inside));
+    if(wet>.01){
+      float pool=smoothstep(.5,.62,1.-age);
+      c=c*(1.-.34*wet)+vec3(.075,.1,.14)*wet*pool*(.35+.65*moonShade);
+    }
+  }else if(mat<5.5){
+    // Walls catch the lit pavement at their feet and the moon on one side.
+    float up=max(aboveEye,0.);
+    float facing=max(dot(n,toMoon),0.);
+    float bulk=mat>.5&&mat<1.5?1.:.55;
+    if(abs(n.z)<.5){
+      vec3 near=street(world.xy+n.xy*34.,5.)*exp(-up*.021);
+      vec3 far=street(world.xy+n.xy*70.,6.)*exp(-up*.0062);
+      c+=(near*.62+far*.42)*(.35+c)*bulk;
+    }else c*=mix(.55,1.1,moonShade);
+    c*=mix(.84,1.,moonShade);
+    c+=vec3(.05,.068,.105)*facing*moonShade*bulk*(.55+c);
+  }
+#endif
   // Cut away only foreground geometry that would hide the vehicle.
   vec2 offset=screenDelta*gl_FragCoord.w;
   vec2 corridor=offset-heading*clamp(dot(offset,heading),-65.,156.);
@@ -289,7 +357,15 @@ function mesh(n, lots, signs, i, j) {
         const a = plan[i],
           b = plan[(i + 1) % plan.length]
         for (const v of [center, a, b])
-          vertices.push(...v, top, ...roofUV(v), 0, 0, 1, ...tint)
+          vertices.push(
+            ...v,
+            top,
+            ...roofUV(v),
+            0,
+            0,
+            v === center ? 1 : 0,
+            ...tint,
+          )
       }
     } else quad(...plan.map((p) => [...p, top]), cap, tint, undefined, seed)
   }
@@ -425,6 +501,16 @@ function atlas(city) {
   }
   return canvas
 }
+// Without a graphics card the browser draws every pixel on the processor.
+// Leave out shadows, bloom and bounced light there to keep it playable.
+function onProcessor(gl) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  return /swiftshader|llvmpipe|softpipe|basic render/i.test(
+    info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '',
+  )
+}
+const plainShader = (src) =>
+  src.replace('#version 300 es\n', '#version 300 es\n#define PLAIN\n')
 function program(gl, vs = vertex, fs = fragment) {
   const result = gl.createProgram()
   for (const [type, src] of [
@@ -451,7 +537,6 @@ export class Buildings {
     this.city = city
     const gl = (this.gl = this.canvas.getContext('webgl2', {
       alpha: true,
-      antialias: true,
     }))
     if (!gl) return
     this.canvas.addEventListener('webglcontextlost', (event) =>
@@ -461,9 +546,16 @@ export class Buildings {
     this.init()
   }
   init() {
-    const gl = this.gl,
-      shader = program(gl)
+    const gl = this.gl
+    this.plain = onProcessor(gl)
+    this.program = this.plain
+      ? (gl, vs, fs) => program(gl, vs, plainShader(fs))
+      : program
+    const shader = this.program(gl, vertex, fragment)
     this.relief = null
+    this.post = this.plain ? null : new Post(gl, program)
+    this.moon = this.plain ? null : new Moon(gl, program)
+    gl.useProgram(shader)
     this.shader = shader
     gl.activeTexture(gl.TEXTURE0)
     const texture = gl.createTexture()
@@ -532,6 +624,7 @@ export class Buildings {
     this.city.signs.mounts.clear()
     gl.activeTexture(gl.TEXTURE0)
     this.blocks = new Map()
+    gl.uniform1i(gl.getUniformLocation(shader, 'groundTex'), 3)
     this.skyline = new Skyline(gl)
     const attrs = [
       ['position', 3, 0],
@@ -550,39 +643,24 @@ export class Buildings {
       }
     }
     this.loc = {}
-    for (const name of ['origin', 'driverLift', 'heading', 'clock', 'playback'])
+    for (const name of [
+      'origin',
+      'driverLift',
+      'heading',
+      'clock',
+      'playback',
+      'source',
+      'wet',
+    ])
       this.loc[name] = gl.getUniformLocation(shader, name)
     gl.enable(gl.DEPTH_TEST)
     gl.frontFace(gl.CW)
     gl.enable(gl.CULL_FACE)
   }
-  draw(view, p, time, canvas, car, output) {
-    const gl = this.gl
-    if (!gl || gl.isContextLost()) return
-    const loc = this.loc
-    const { width, height } = output
-    if (this.canvas.width !== width || this.canvas.height !== height) {
-      this.canvas.width = width
-      this.canvas.height = height
-      gl.viewport(0, 0, width, height)
-    }
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    this.relief ??= new Relief(gl, program)
-    this.relief.render(view, p, canvas, car, this.city.signs, (ctx) =>
-      flash(ctx, time, false),
-    )
-    gl.useProgram(this.shader)
-    cameraUniforms(gl, this.shader, view, p)
-    gl.uniform1f(loc.driverLift, p.deck ? lift(p, p.ground) : 0)
-    gl.uniform2f(loc.heading, Math.sin(p.a), -Math.cos(p.a))
-    gl.uniform1f(loc.clock, time)
-    gl.uniform3fv(loc.playback, this.city.signs.frames)
-    // Foreground cutaways reveal terrain in this same framebuffer.
-    gl.enable(gl.BLEND)
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    const area = view.surface
-    this.skyline.draw(area, loc.origin)
-    const active = new Set()
+  // Meshes in range of the camera, built the first time they are needed.
+  nearby(area) {
+    const gl = this.gl,
+      list = []
     for (
       let i = Math.ceil((area.x - area.w / 2 - 510) / W);
       i <= Math.floor((area.x + area.w / 2 + 710) / W);
@@ -595,7 +673,6 @@ export class Buildings {
       ) {
         if (i < 0 || i > 4 || j < firstRow || j >= ROWS - 1) continue
         const key = i * 100 + j
-        active.add(key)
         let block = this.blocks.get(key)
         if (!block) {
           const n = this.city.index(i, j)
@@ -606,22 +683,97 @@ export class Buildings {
             i,
             j,
           )
-          block = { buffer: gl.createBuffer(), count: data.length / 11 }
+          block = {
+            buffer: gl.createBuffer(),
+            count: data.length / 11,
+            x: i * W,
+            y: j * H,
+          }
           gl.bindBuffer(gl.ARRAY_BUFFER, block.buffer)
           gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
           this.blocks.set(key, block)
         }
-        gl.bindBuffer(gl.ARRAY_BUFFER, block.buffer)
-        this.skyline.bind()
-        gl.uniform2f(loc.origin, i * W, j * H)
-        gl.drawArrays(gl.TRIANGLES, 0, block.count)
+        list.push(block)
       }
     }
-    gl.disable(gl.BLEND)
+    const active = new Set(list)
     for (const [key, block] of this.blocks)
-      if (!active.has(key)) {
+      if (!active.has(block)) {
         gl.deleteBuffer(block.buffer)
         this.blocks.delete(key)
       }
+    return list
+  }
+  paint(blocks, origin) {
+    const gl = this.gl
+    for (const block of blocks) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, block.buffer)
+      this.skyline.bind()
+      gl.uniform2f(origin, block.x, block.y)
+      gl.drawArrays(gl.TRIANGLES, 0, block.count)
+    }
+  }
+  // Effects are a boolean: without them there is no bloom and no shadow map.
+  draw(
+    view,
+    p,
+    time,
+    canvas,
+    car,
+    output,
+    sky,
+    { effects = true, rush = 0 } = {},
+  ) {
+    const gl = this.gl
+    if (!gl || gl.isContextLost()) return
+    const loc = this.loc
+    const { width, height } = output
+    if (this.canvas.width !== width || this.canvas.height !== height) {
+      this.canvas.width = width
+      this.canvas.height = height
+    }
+    const area = view.surface
+    const blocks = this.nearby(area)
+    this.skyline.gather(area)
+    if (effects && this.moon)
+      this.moon.draw(area, (origin) => {
+        this.skyline.draw(origin)
+        this.paint(blocks, origin)
+      })
+    if (this.post) this.post.begin(width, height)
+    else {
+      gl.viewport(0, 0, width, height)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    }
+    this.relief ??= new Relief(gl, this.program, this.plain)
+    this.relief.render(
+      view,
+      p,
+      canvas,
+      car,
+      this.city.signs,
+      (ctx) => flash(ctx, time, false),
+      sky,
+      time,
+      (shader) => this.moon?.use(shader, effects),
+    )
+    gl.useProgram(this.shader)
+    cameraUniforms(gl, this.shader, view, p)
+    this.moon?.use(this.shader, effects)
+    gl.uniform4f(loc.source, area.x, area.y, area.w, area.h)
+    gl.uniform1f(loc.wet, sky?.wet ?? 0)
+    gl.uniform1f(loc.driverLift, p.deck ? lift(p, p.ground) : 0)
+    gl.uniform2f(loc.heading, Math.sin(p.a), -Math.cos(p.a))
+    gl.uniform1f(loc.clock, time)
+    gl.uniform3fv(loc.playback, this.city.signs.frames)
+    // Foreground cutaways reveal terrain in this same framebuffer.
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    this.skyline.span(area, loc.origin)
+    this.skyline.draw(loc.origin)
+    this.paint(blocks, loc.origin)
+    gl.disable(gl.BLEND)
+    this.post?.end({ time, rush, bloom: effects })
+    gl.useProgram(this.shader)
   }
 }

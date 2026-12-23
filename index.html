@@ -191,26 +191,29 @@
           <div id="pauseActions">
             <button id="resume">Resume</button>
             <button id="openSaves">Saved shifts · K</button>
+            <button id="settingsMenu">Settings · O</button>
           </div>
-          <button id="dispatchMenu">Dispatch · Jobs &amp; garage &nbsp; J</button>
-          <div id="playOptions">
-            <button id="duoMenu">Two players · 2</button>
-            <button id="reelMenu">Reels &amp; jumps · V</button>
+          <div id="menuGrid">
+            <button id="dispatchMenu">Dispatch · Jobs &amp; garage &nbsp; J</button>
+            <div id="playOptions">
+              <button id="duoMenu">Two players · 2</button>
+              <button id="reelMenu">Reels &amp; jumps · V</button>
+            </div>
+            <button id="phoneMenu">Street phones · P</button>
+            <button id="taxiMenu">Taxi stands · T</button>
+            <div class="transit">
+              <button id="shuttleMenu">Night bus · U</button>
+              <button id="ferryMenu">River ferries · I</button>
+            </div>
+            <select id="destinations" aria-label="Explore the city">
+              <option selected disabled>Explore NYC · Neighborhoods &amp; piers</option>
+            </select>
+            <select id="stops" aria-label="Visit a Central Park landmark">
+              <option selected disabled>Central Park landmarks</option>
+            </select>
+            <button id="park">Explore Central Park</button>
+            <button id="restart">Restart shift</button>
           </div>
-          <button id="phoneMenu">Street phones · P</button>
-          <div class="transit">
-            <button id="shuttleMenu">Night bus · U</button>
-            <button id="ferryMenu">River ferries · I</button>
-          </div>
-          <button id="taxiMenu">Taxi stands · T</button>
-          <select id="destinations" aria-label="Explore the city">
-            <option selected disabled>Explore NYC · Neighborhoods &amp; piers</option>
-          </select>
-          <button id="park">Explore Central Park</button>
-          <select id="stops" aria-label="Visit a Central Park landmark">
-            <option selected disabled>Central Park landmarks</option>
-          </select>
-          <button id="restart">Restart shift</button>
           <a
             id="sourceLink"
             href="https://github.com/dieteradant/nightshift#license-and-credits"
@@ -218,15 +221,19 @@
             rel="noopener noreferrer"
           >Source code &amp; credits · GPL-3.0</a>
         </div>
-        <canvas
-          id="big"
-          width="486"
-          height="720"
-          aria-label="City map and current route"
-        ></canvas>
+        <div id="mapSide">
+          <canvas
+            id="big"
+            width="972"
+            height="1440"
+            aria-label="City map and current route"
+          ></canvas>
+          <div id="mapKey"><span id="pinInfo" role="status"></span><button id="clearPin" hidden>Remove pin</button></div>
+        </div>
       </section>
     </div>
     <dialog id="shiftBook" aria-labelledby="book-title"></dialog>
+    <dialog id="settings" aria-labelledby="settings-title"></dialog>
     <dialog id="reels" aria-labelledby="reel-title"></dialog>
     <dialog id="tuner" aria-label="FM tuner"></dialog>
     <dialog id="offers" aria-labelledby="offer-title"></dialog>
