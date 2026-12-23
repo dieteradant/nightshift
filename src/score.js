@@ -52,6 +52,52 @@ export function breakStreak(game) {
   game.onEvent('score')
 }
 
+// Threading past a moving car at speed. The pass only pays once the gap has
+// opened again without a collision, and each car counts once in a while.
+const closest = 34,
+  settle = 0.32
+export function closeCall(game) {
+  const p = game.p,
+    near = (game.near ??= { cars: new WeakMap(), streak: 0, last: -9 })
+  if (game.invincible > 0) {
+    near.car = null
+    near.streak = 0
+    return
+  }
+  if (near.car && game.clock - near.at >= settle) {
+    near.streak = game.clock - near.last < 4 ? Math.min(5, near.streak + 1) : 1
+    near.last = game.clock
+    near.car = null
+    p.boost = Math.min(100, p.boost + 6)
+    score(
+      game,
+      20 * near.streak,
+      near.streak > 1 ? 'Close call ×' + near.streak : 'Close call',
+      false,
+    )
+  }
+  if (p.air || p.speed < 200 || near.car) return
+  const s = Math.sin(p.a),
+    c = Math.cos(p.a)
+  for (const car of game.traffic) {
+    const dx = car.x - p.x,
+      dy = car.y - p.y
+    if (Math.abs(dx) > 45 || Math.abs(dy) > 45 || !(car.speed > 20)) continue
+    const ahead = dx * s - dy * c,
+      side = Math.abs(dx * c + dy * s)
+    if (Math.abs(ahead) > 16 || side > closest || !sameLevel(p, car)) continue
+    const relative = Math.hypot(
+      p.vx - Math.sin(car.a) * car.speed,
+      p.vy + Math.cos(car.a) * car.speed,
+    )
+    if (relative < 130 || game.clock - (near.cars.get(car) ?? -9) < 5) continue
+    near.cars.set(car, game.clock)
+    near.car = car
+    near.at = game.clock
+    return
+  }
+}
+
 // A jump counts on touchdown, a slide when the tires grip again.
 // Overtime keeps its own score. Other job attempts never award stunt points.
 export function stunt(game, dt) {
@@ -66,8 +112,10 @@ export function stunt(game, dt) {
     game.clock - game.lastPedestrianHit < 1
   ) {
     game.trick = null
+    if (game.near) game.near.car = null
     return
   }
+  if (!game.contract && !game.match) closeCall(game)
   const s = (game.trick ??= { height: 0, slide: 0 })
   if (p.air) {
     s.slide = 0

@@ -25,16 +25,32 @@ export function line(g, x, y, a, b, color, width = 1) {
   g.lineTo(a, b)
   g.stroke()
 }
+// Hundreds of lights are drawn per frame in a few dozen colors. Bake each
+// falloff once instead of building a new gradient for every lamp.
+const glows = new Map()
+function falloff(color) {
+  let canvas = glows.get(color)
+  if (!canvas) {
+    if (glows.size > 300) glows.clear()
+    const { canvas: baked } = surface(128, 128)
+    const g = baked.getContext('2d')
+    const v = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+    v.addColorStop(0, color)
+    v.addColorStop(1, color.slice(0, 7) + '00')
+    g.fillStyle = v
+    g.fillRect(0, 0, 128, 128)
+    glows.set(color, (canvas = baked))
+  }
+  return canvas
+}
 export function glow(g, x, y, r, color, strength = 1) {
-  const v = g.createRadialGradient(x, y, 0, x, y, r)
-  v.addColorStop(0, color)
-  v.addColorStop(1, color.slice(0, 7) + '00')
-  g.save()
+  const blend = g.globalCompositeOperation,
+    alpha = g.globalAlpha
   g.globalCompositeOperation = 'lighter'
   g.globalAlpha = strength
-  g.fillStyle = v
-  g.fillRect(x - r, y - r, 2 * r, 2 * r)
-  g.restore()
+  g.drawImage(falloff(color), x - r, y - r, 2 * r, 2 * r)
+  g.globalCompositeOperation = blend
+  g.globalAlpha = alpha
 }
 export function box(g, x, y, w, h, color, r = 0) {
   g.fillStyle = color

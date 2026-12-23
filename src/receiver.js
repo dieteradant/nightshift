@@ -27,20 +27,20 @@ let embedded
 async function audioBytes(file) {
   const tag = document.getElementById('broadcasts')
   if (tag) embedded ??= JSON.parse(tag.textContent)
-  const result = await fetch(embedded?.[file] ?? '/' + file)
+  const result = await fetch(embedded?.[file] ?? './' + file)
   if (!result.ok) throw Error('Missing radio track')
   return result.arrayBuffer()
 }
 
 export class Receiver {
-  constructor(ctx, load = audioBytes) {
+  constructor(ctx, load = audioBytes, output = ctx.destination) {
     this.ctx = ctx
     this.load = load
     this.volume = ctx.createGain()
     this.volume.gain.value = 0
     this.filter = ctx.createBiquadFilter()
     this.pan = ctx.createStereoPanner()
-    this.volume.connect(this.filter).connect(this.pan).connect(ctx.destination)
+    this.volume.connect(this.filter).connect(this.pan).connect(output)
     this.playing = null
     this.upcoming = null
     this.failed = null

@@ -6,6 +6,7 @@ import { nearbyProps, buildings, rockFaces } from './park-objects.js'
 import { parkTop, parkBottom, W } from './broadway.js'
 import { lakes } from './park.js'
 import { random } from './random.js'
+import { moonlight } from './moonlight.js'
 
 // Everything, including street markings, uses one perspective transform.
 // At sea level this is the off-axis bridge camera. Inside the park, ease
@@ -129,7 +130,26 @@ uniform vec4 source;
 uniform vec2 focus;
 uniform vec3 driver;
 uniform float parkBlend;
-uniform vec2 viewport;
+uniform float wet,rain,clock;
+${moonlight}
+float cell(vec2 p){
+ vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
+ v+=dot(v,v.yzx+33.33);
+ return fract((v.x+v.y)*v.z);
+}
+float pools(vec2 p){
+ vec2 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(mix(cell(i),cell(i+vec2(1,0)),f.x),mix(cell(i+vec2(0,1)),cell(i+vec2(1,1)),f.x),f.y);
+}
+// Expanding rings from single drops, returned as a slope.
+vec2 ripple(vec2 p){
+ vec2 i=floor(p),f=fract(p)-.5;
+ float seed=cell(i),t=fract(clock*(.8+seed*.5)+seed*7.);
+ f+=vec2(cell(i+floor(clock+seed)),cell(i-floor(clock+seed)))*.4-.2;
+ float d=length(f),ring=d-t*.42;
+ return f/max(d,.001)*sin(ring*70.)*exp(-ring*ring*420.)*(1.-t);
+}
 float hash(vec3 p){
  p=fract(p*vec3(.1031,.1030,.0973));
  p+=dot(p,p.yzx+33.33);
@@ -137,15 +157,62 @@ float hash(vec3 p){
 }
 void main(){
  vec3 c=paint;
+ float moonShade=moonlit(world);
  if(extra.z<.5){
    vec2 uv=.5+(world.xy-source.xy)/source.zw;
-   vec3 base=texture(groundTex,uv).rgb;
+   vec3 base=texture(groundTex,uv,-.6).rgb;
+   // Painted light pools stack up to plain white. Hold them back so that
+   // cars, labels and markers stay readable once the bloom is added.
+   float high=max(base.r,max(base.g,base.b));
+   base*=1.-.2*smoothstep(.45,1.,high);
+   base=max(mix(vec3(dot(base,vec3(.3,.59,.11))),base,1.+.22*smoothstep(.2,.7,high)),0.);
    vec3 n=normalize(paint);
    float slope=dot(n.xy,vec2(-.73,.69));
    float sun=clamp(slope*mix(2.55,1.36,parkBlend),-.51,.57);
    float rim=max(0.,sun)*.12;
    c=base*(1.+sun)+rim*vec3(.72,.84,1.)+vec3(.016,.023,.032)*smoothstep(35.,330.,world.z);
    c+=max(-sun,0.)*vec3(.007,.018,.036);
+   c*=mix(vec3(.74,.77,.84),vec3(1.04),mix(1.,moonShade,.85*(1.-smoothstep(.3,.75,high))));
+#ifndef PLAIN
+   if(parkBlend>.01){
+     // Tufts and mown patches on the lawns, with mist lying in the hollows.
+     float grass=smoothstep(.004,.035,base.g-max(base.r,base.b*.94))*parkBlend;
+     float tuft=cell(floor(world.xy*.42))*.5+cell(floor(world.xy*vec2(.9,.62)))*.5;
+     float patchy=pools(world.xy*.007)*.6+pools(world.xy*.031)*.4;
+     c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(.86,1.12,.92),grass*.34);
+     c*=1.+grass*((tuft-.42)*.75+(patchy-.4)*1.5);
+     c+=grass*vec3(.017,.021,.012)*(.4+patchy+.9*smoothstep(.8,1.,tuft));
+     vec2 drift=world.xy*.0034+vec2(clock*.011,-clock*.007);
+     float haze=smoothstep(.42,.8,pools(drift)*.65+pools(drift*2.7+5.)*.35);
+     c=mix(c,vec3(.12,.155,.2)+base*.5,haze*.32*parkBlend);
+   }
+#endif
+   if(wet>.01){
+     // Wet asphalt darkens and smears the lights above it toward the
+     // camera. Standing water between the crowns gives sharper mirrors.
+     float pool=smoothstep(.5,.72,pools(world.xy*.011)*.7+pools(world.xy*.043)*.3)*wet;
+     vec2 bend=(ripple(world.xy*.085)+ripple(world.xy*.13+7.3))*rain*(.35+pool);
+     bend+=(vec2(pools(world.xy*.31),pools(world.xy*.31+41.))-.5)*(1.-pool)*.9;
+     vec2 unit=1./source.zw;
+     vec3 light=vec3(0.);
+     float total=0.;
+     // Shift each pixel's samples so signs smear instead of repeating.
+     float grain=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));
+     for(int i=0;i<9;i++){
+       float k=.4+(float(i)+grain)*.8;
+       float w=exp(-k*mix(.30,.17,pool));
+       vec2 q=uv+(vec2(0.,-k*mix(9.,14.,pool))+bend*(3.+k*2.2))*unit;
+       vec3 s=texture(groundTex,q).rgb;
+       light+=s*s*w;
+       total+=w;
+     }
+     light/=total;
+     c*=1.-wet*mix(.24,.42,pool)*(1.-.75*smoothstep(.35,.7,high));
+     // Bright signs roll off, and already lit ground takes less of them.
+     light*=mix(.62,1.4,pool)/(1.+1.3*max(light.r,max(light.g,light.b)));
+     c+=light*wet*max(vec3(0.),1.-c*1.05);
+     c+=vec3(.012,.02,.036)*pool+vec3(.06,.08,.11)*wet*max(0.,bend.x+bend.y)*pool;
+   }
  }else if(extra.z<1.5){
    float grain=hash(floor(world*.54))*.35+hash(floor(world*.17))*.65;
    c*=.64+grain*.69;
@@ -165,6 +232,8 @@ void main(){
    if(min(density,1.-.4*smoothstep(.72,1.,extra.x))<small)discard;
    c*=.49+.54*leaves+.44*small;
    c+=vec3(.024,.037,.046)*small;
+   // The crown takes the moon, the skirt falls into its own shade.
+   c=c*(1.34-.5*extra.x)+vec3(.035,.06,.075)*(1.-extra.x)*smoothstep(.45,1.,leaves);
    float street=texture(groundTex,.5+(world.xy-source.xy)/source.zw).r;
    c+=smoothstep(.15,.6,street)*vec3(.22,.105,.032);
  }else if(extra.z>2.5){
@@ -172,10 +241,8 @@ void main(){
    if(surface.a<.2)discard;
    c=surface.rgb*paint;
  }
- vec2 screen=gl_FragCoord.xy/viewport-.5;
  float mist=smoothstep(380.,1400.,focus.y-world.y)*parkBlend;
  c=mix(c,vec3(.14,.20,.27),mist*.52);
- c*=1.-.46*smoothstep(.23,.71,length(screen));
  color=vec4(c,1.);
 }`
 
@@ -519,8 +586,9 @@ function vehicle(p, car, ramp) {
   return new Float32Array(out)
 }
 export class Relief {
-  constructor(gl, program) {
+  constructor(gl, program, plain) {
     this.gl = gl
+    this.plain = plain
     const shader = (this.shader = program(gl, vert, frag))
     this.vao = gl.createVertexArray()
     this.cache = new Map()
@@ -528,7 +596,13 @@ export class Relief {
     gl.activeTexture(gl.TEXTURE3)
     this.map = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, this.map)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      plain ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR,
+    )
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     gl.uniform1i(gl.getUniformLocation(shader, 'groundTex'), 3)
     gl.activeTexture(gl.TEXTURE4)
     this.auto = gl.createTexture()
@@ -539,7 +613,7 @@ export class Relief {
       gl.getAttribLocation(shader, name),
     )
   }
-  render(view, p, canvas, car, signs, light) {
+  render(view, p, canvas, car, signs, light, sky, time, moon) {
     const gl = this.gl,
       shader = this.shader
     gl.bindVertexArray(this.vao)
@@ -547,21 +621,25 @@ export class Relief {
     gl.disable(gl.CULL_FACE)
     const { x, y, w, h } = view.surface
     cameraUniforms(gl, shader, view, p)
+    moon(shader)
     gl.uniform3f(
       gl.getUniformLocation(shader, 'driver'),
       p.x,
       p.y,
       p.ground + p.air,
     )
-    gl.uniform2f(
-      gl.getUniformLocation(shader, 'viewport'),
-      gl.drawingBufferWidth,
-      gl.drawingBufferHeight,
-    )
     gl.uniform4f(gl.getUniformLocation(shader, 'source'), x, y, w, h)
+    this.weather ??= ['wet', 'rain', 'clock'].map((name) =>
+      gl.getUniformLocation(shader, name),
+    )
+    gl.uniform1f(this.weather[0], sky?.wet ?? 0)
+    gl.uniform1f(this.weather[1], sky?.rain ?? 0)
+    gl.uniform1f(this.weather[2], (time ?? 0) % 3600)
     gl.activeTexture(gl.TEXTURE3)
     gl.bindTexture(gl.TEXTURE_2D, this.map)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas)
+    // Walls read these smaller copies as the light coming off the street.
+    if (!this.plain) gl.generateMipmap(gl.TEXTURE_2D)
     const draw = (buf, count) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf)
       this.attributes.forEach((a, i) => {

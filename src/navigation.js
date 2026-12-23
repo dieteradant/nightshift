@@ -107,7 +107,18 @@ export function network(cols, rows) {
     }
     return pair
   }
-  return function route(p, goal) {
+  // The closest point on the street network, for pins dropped on the map.
+  route.snap = (p) => {
+    const e = adjacent(p),
+      a = nodes[e.a],
+      b = nodes[e.b]
+    const t =
+      ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / e.length ** 2
+    const f = Math.max(0, Math.min(1, t))
+    return { x: a.x + f * (b.x - a.x), y: a.y + f * (b.y - a.y) }
+  }
+  return route
+  function route(p, goal) {
     const a = adjacent(p),
       b = adjacent(goal)
     if (a === b || len(p, goal) < 85) return [p, goal]

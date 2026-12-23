@@ -55,6 +55,12 @@ import {
 import { places } from './places.js'
 import { roomView } from './room-view.js'
 import { terrainView } from './relief.js'
+import { weather } from './weather.js'
+import { drawRain } from './rain-render.js'
+import { Particles } from './particles.js'
+import { Quality } from './quality.js'
+import { settings } from './settings.js'
+import { pinColor } from './boost-render.js'
 import { drawVisitors } from './park-life-render.js'
 import { drawBridges } from './park-render.js'
 import { bridges, hills, tavern } from './terrain.js'
@@ -431,6 +437,33 @@ function marker(g, q, time, last, checkpoint) {
   g.fill(new Path2D('M-6 24 L0 29 L6 24Z'))
   g.restore()
 }
+function pin(g, q, time) {
+  const t = (time * 0.7) % 1
+  g.save()
+  g.translate(q.x, q.y)
+  glow(g, 0, 0, 70, pinColor, 0.3)
+  ring(g, 0, 0, 36, pinColor, 2)
+  g.globalAlpha = 1 - t
+  ring(g, 0, 0, 36 + 22 * t, pinColor, 1.5)
+  g.globalAlpha = 1
+  g.translate(0, -12 + Math.sin(time * 3) * 3)
+  pinShape(g, 15)
+  g.restore()
+}
+const drop = new Path2D(
+  'M0 16C-9 4 -12 0 -12 -6A12 12 0 0 1 12 -6C12 0 9 4 0 16Z',
+)
+function pinShape(g, r) {
+  g.save()
+  g.scale(r / 13, r / 13)
+  g.lineWidth = 3
+  g.strokeStyle = '#180a1c'
+  g.stroke(drop)
+  g.fillStyle = pinColor
+  g.fill(drop)
+  box(g, -4.5, -10.5, 9, 9, '#2a0f27', 5)
+  g.restore()
+}
 function guide(g, path, team) {
   const color = team
     ? team + 'dc'
@@ -557,10 +590,18 @@ function duoRadar(g, game, x, y, r) {
   g.fill(arrow)
   g.restore()
 }
+// Convert a point on the overview (0 to 1 on both axes) to the street grid.
+export const mapPoint = (u, v) => ({
+  x: ((u * 486 - 26) * 27600) / (486 - 52) - 8300,
+  y: ((v * 720 - 16) * 70000) / (720 - 35) + parkTop,
+})
 export function map(g, game, r, full = false) {
   const p = game.p
-  const w = g.canvas.width,
-    h = g.canvas.height
+  // The overview is laid out at 486 by 720 and drawn at the canvas density.
+  const density = full ? g.canvas.width / 486 : 1
+  g.setTransform(density, 0, 0, density, 0, 0)
+  const w = g.canvas.width / density,
+    h = g.canvas.height / density
   // On the overview, spread the avenues out to leave room for labels.
   // The radar keeps equal scale in both axes for steering.
   const scale = full ? (h - 35) / 70000 : r / (p.boat ? 3900 : 1510)
@@ -819,10 +860,16 @@ export function map(g, game, r, full = false) {
       b = y(goal.y)
     g.save()
     g.translate(a, b)
-    g.rotate(Math.PI / 4)
-    box(g, -11, -11, 22, 22, '#11282f')
-    box(g, -8, -8, 16, 16, targetColor(game) ?? (goal.taxi ? gold : mint))
-    g.restore()
+    if (goal.way) {
+      g.translate(0, full ? -12 : -14)
+      pinShape(g, full ? 10 : 13)
+      g.restore()
+    } else {
+      g.rotate(Math.PI / 4)
+      box(g, -11, -11, 22, 22, '#11282f')
+      box(g, -8, -8, 16, 16, targetColor(game) ?? (goal.taxi ? gold : mint))
+      g.restore()
+    }
   }
   if (!game.contract)
     for (const b of bays) {
@@ -899,19 +946,25 @@ export class Renderer {
     this.sprites = makeFleet(city.photos)
     this.lamps = makeLampPass()
     this.buildings = new Buildings(city)
+    this.quality = new Quality()
+    this.particles = new Particles()
     this.reset()
   }
   reset() {
     this.zoom = 1
     this.offsetX = 145 * Math.min(1, innerWidth / 1000)
     this.offsetY = 37
+    this.kick = 0
+    this.particles.clear()
   }
   draw(game, dt, viewport) {
     let g = this.g
     const p = game.p
     const width = viewport?.width ?? innerWidth,
       height = viewport?.height ?? innerHeight,
-      dpr = Math.min(devicePixelRatio, viewport ? 1.25 : 1.65)
+      dpr =
+        Math.min(devicePixelRatio, viewport ? 1.25 : 1.65) *
+        this.quality.scale(settings.quality)
     const w = Math.round(width * dpr),
       h = Math.round(height * dpr)
     if (g.canvas.width !== w || g.canvas.height !== h) {
@@ -946,6 +999,10 @@ export class Renderer {
           : Math.min(0.11, p.ground * 0.00031)) -
         this.zoom) *
       k
+    // Nitro opens the view up quickly, then settles back in.
+    this.kick +=
+      ((p.boosting ? 0.055 : 0) - this.kick) * (1 - Math.exp(-5 * dt))
+    const shake = game.shake * settings.shake
     const intro = game.playing ? 0 : 1
     this.offsetX +=
       (p.vx * 0.22 + 145 * intro * Math.min(1, width / 1000) - this.offsetX) * k
@@ -953,16 +1010,16 @@ export class Renderer {
     const venue = game.contract?.job.bout != null ? game.contract.job : null
     const z = venue
       ? Math.min(width / 253, height / 319)
-      : this.zoom * clamp(Math.min(width / 1410, height / 812), 0.68, 2.1)
+      : (this.zoom - this.kick) *
+        clamp(Math.min(width / 1410, height / 812), 0.68, 2.1)
     const x =
-      (venue ? venue.x : p.x + this.offsetX) +
-      (Math.random() - 0.5) * game.shake
+      (venue ? venue.x : p.x + this.offsetX) + (Math.random() - 0.5) * shake
     const y = venue
-      ? venue.y - 4 + (Math.random() - 0.5) * game.shake
+      ? venue.y - 4 + (Math.random() - 0.5) * shake
       : p.y -
         (p.deck ? lift(p, p.ground) : 0) +
         this.offsetY +
-        (Math.random() - 0.5) * game.shake
+        (Math.random() - 0.5) * shake
     const scene = { x, y, w: width / z, h: height / z }
     const tilt =
       this.buildings.gl &&
@@ -1108,6 +1165,15 @@ export class Renderer {
       !p.bridge
     )
       this.lamps(g, p, this.sprites[p.style].front * 1.05)
+    const smoke = this.particles
+    for (const c of [p, ...patrols])
+      smoke.emit(c, dt, weather.wet, settings.quality === 'low' ? 0.5 : 1)
+    if (game.sparks.length > (this.sparks ?? 0) + 8) {
+      const s = game.sparks.at(-1)
+      if (!p.deck) smoke.burst(s.x, s.y)
+    }
+    this.sparks = game.sparks.length
+    smoke.update(dt)
     const trailer = game.contract?.trailer || cargo
     const guidePin = waiting || (game.contract?.trailer && !game.contract.step)
     const paintLoad = (layer) =>
@@ -1183,7 +1249,9 @@ export class Renderer {
       for (const c of game.boostRun.hunters)
         if (!c.deck && c !== game.support?.mark) hunterMark(g, c, game.clock)
     }
+    if (goal?.way) pin(g, goal, game.clock)
     if (
+      !goal?.way &&
       !(game.contract?.overtime && !game.contract.step) &&
       !(game.contract?.job.chapter === 1 && game.contract.step < 6) &&
       !guidePin &&
@@ -1297,6 +1365,7 @@ export class Renderer {
     else if (p.onFoot) freeSwing(g, game)
     fireFX(g, game, cars, false)
     if (game.encounters.active?.aid) people(g, game, this.city.walkways)
+    smoke.draw(g, view)
     if (p.landing > 0) {
       const f = 1 - p.landing / 0.27
       g.save()
@@ -1418,6 +1487,11 @@ export class Renderer {
       g.canvas,
       bodyFor(this.sprites, p),
       this.g.canvas,
+      weather,
+      {
+        effects: this.quality.effects(settings.quality),
+        rush: Math.max(0, this.kick / 0.055) * settings.shake,
+      },
     )
     if (tilt) {
       // The WebGL surface is underneath this transparent guidance layer.
@@ -1440,6 +1514,16 @@ export class Renderer {
       shade.addColorStop(1, '#020416be')
       box(g, 0, 0, width, height, shade)
     }
+    drawRain(g, {
+      x,
+      y,
+      z,
+      width,
+      height,
+      time: weather.time,
+      rain: weather.rain,
+      calm: !settings.shake,
+    })
     if (game.peer?.airUnit)
       airPatrol(g, game, scene, z, width, height, tilt, game.peer.airUnit)
     if (game.airUnit) airPatrol(g, game, scene, z, width, height, tilt)

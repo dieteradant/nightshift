@@ -86,6 +86,8 @@ test('West 57th scores once on landing, including after reloading mid-flight', (
     g = new Game()
   g.radio = f.radio
   g.visitCity(sights.find((s) => s.name === 'West 57th St · Jump'))
+  // Passing cars closely also scores. Clear the street to isolate the jump.
+  g.traffic.length = 0
   for (let n = 0; n < 340 && g.p.air < 22; n++) g.step(1 / 90, gas)
   assert.ok(g.p.air >= 22)
   assert.equal(g.radio.score, 0)

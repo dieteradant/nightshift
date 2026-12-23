@@ -423,6 +423,7 @@ function saveWorld(game) {
     cooldownMax: game.cooldownMax,
     getaway: game.getaway,
     back: game.returnPoint,
+    way: game.waypoint && { x: game.waypoint.x, y: game.waypoint.y },
     excursion: game.excursion,
     room: room && {
       place: places.indexOf(room.place),
@@ -704,6 +705,15 @@ function restoreWorld(data, career) {
   if (data.back)
     check([data.back.x, data.back.y, data.back.a].every(Number.isFinite))
   g.returnPoint = data.back
+  if (data.way && !data.run) {
+    check([data.way.x, data.way.y].every(Number.isFinite))
+    // Keep an active supply or workshop route in front of the pin.
+    const { findBay } = g,
+      { track } = g.vitals
+    g.setWaypoint(data.way)
+    g.findBay = findBay
+    g.vitals.track = track
+  }
   g.excursion = data.excursion
   if (data.room) {
     const { place, to, actor, elapsed, bay } = data.room

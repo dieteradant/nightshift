@@ -139,13 +139,19 @@ import { onBroadway } from './broadway.js'
 import './style.css'
 import { Game, constrain, dist, local, street, streets, route } from './game.js'
 import { loadCity } from './city.js'
-import { Renderer, map } from './render.js'
+import { Renderer, map, mapPoint } from './render.js'
 import { Sound } from './audio.js'
+import { weather } from './weather.js'
+import { settings, change } from './settings.js'
+import { openSettings } from './settings-view.js'
+import { Pads, labels, navigate, openMenu, shortcuts } from './gamepad.js'
 
 const el = (id) => document.getElementById(id)
 const mini = el('mini').getContext('2d'),
   big = el('big').getContext('2d')
 const sound = new Sound()
+sound.sky = weather
+const pads = new Pads()
 const keys = new Set()
 let game,
   duo,
@@ -199,6 +205,48 @@ function restore(saved, manual = false) {
       () => manageSaves(game, shift, welcome, (data) => restore(data, true)),
     )
   welcome()
+}
+const pinnable = () => !game.contract && !game.room?.local && !el('menu').hidden
+function pinInfo(message) {
+  const ready = pinnable()
+  el('big').classList.toggle('pinnable', ready)
+  el('mapKey').hidden = !ready
+  el('clearPin').hidden = !game.waypoint
+  write(
+    'pinInfo',
+    message ||
+      (game.waypoint
+        ? 'Pin · ' + game.waypoint.name
+        : touchControls.matches
+          ? 'Tap the map to drop a pin'
+          : 'Click the map to drop a pin'),
+  )
+  map(big, game, 0, true)
+}
+function settingsMenu() {
+  if (el('settings').open) return
+  const wasPaused = paused,
+    title = el('menuTitle').textContent
+  // Come back to the same screen, whichever one Settings was opened from.
+  const mode =
+    game.contract || title === 'City map'
+      ? 'map'
+      : title === 'Shift complete'
+        ? 'end'
+        : 'pause'
+  if (!wasPaused) setPause(true)
+  el('menu').hidden = true
+  openSettings(
+    pads.list().length > 0,
+    (name) => {
+      if (name === 'volume') {
+        sound.setVolume()
+        if (sound.enabled) sound.event('button')
+      }
+      if (name === 'quality') renderer.quality.reset()
+    },
+    () => setPause(wasPaused, mode),
+  )
 }
 function openSaves() {
   const wasPaused = paused
@@ -445,7 +493,11 @@ function connect(next) {
       changed = true
       return
     }
-    if (event !== 'hurt') sound.event(event)
+    if (event !== 'hurt')
+      sound.event(event, event === 'hit' ? game.shake : null)
+    if (event === 'hit') pads.rumble(game.shake / 7, 0.4, 170)
+    else if (event === 'heat') pads.rumble(0.25, 0.6, 240)
+    else if (event === 'busted' || event === 'flare') pads.rumble(1, 1, 460)
     if (event === 'door') driveTime = expiry = 0
     if (text) {
       notice = text
@@ -586,13 +638,14 @@ function setPause(value, mode = 'pause') {
       game.clock < game.resetUntil
   railPause(game, () => {
     autosave()
-    map(big, game, 0, true)
+    pinInfo()
   })
-  map(big, game, 0, true)
+  pinInfo()
   el('resume').focus({ preventScroll: true })
 }
 function toggleSound() {
   sound.toggle()
+  change('sound', sound.enabled)
   el('waves').setAttribute(
     'd',
     sound.enabled
@@ -627,6 +680,11 @@ function finishShift() {
     },
     () => manageSaves(game, shift, finishShift, (data) => restore(data, true)),
   )
+}
+function press(key) {
+  if (paused) return
+  if (key === 'brake' && !keys.has(key) && game.punch()) changed = true
+  keys.add(key)
 }
 function bind() {
   setupVitals()
@@ -803,6 +861,29 @@ function bind() {
   el('radar').onclick = () => setPause(true, 'map')
   el('resume').onclick = () => setPause(false)
   el('openSaves').onclick = openSaves
+  el('settingsMenu').onclick = settingsMenu
+  el('big').onclick = (e) => {
+    if (!pinnable()) return
+    const r = el('big').getBoundingClientRect()
+    const point = mapPoint(
+      (e.clientX - r.left) / r.width,
+      (e.clientY - r.top) / r.height,
+    )
+    // Choosing the existing pin again removes it. A finger covers more.
+    const near =
+      game.waypoint &&
+      dist(game.waypoint, point) < (touchControls.matches ? 1500 : 800)
+    if (game.setWaypoint(near ? null : point)) {
+      changed = true
+      pinInfo()
+    } else pinInfo('No street there. Pick a spot on land.')
+  }
+  el('clearPin').onclick = () => {
+    game.setWaypoint(null)
+    changed = true
+    pinInfo()
+    el('resume').focus({ preventScroll: true })
+  }
   el('restart').onclick = () => {
     start()
     autosave()
@@ -925,14 +1006,10 @@ function bind() {
     renderer.reset()
     setPause(false)
   }
-  function press(key) {
-    if (paused) return
-    if (key === 'brake' && !keys.has(key) && game.punch()) changed = true
-    keys.add(key)
-  }
   window.addEventListener('keydown', (e) => {
     if (duo.active) return duo.key(e, true)
     if (
+      el('settings').open ||
       el('tuner').open ||
       el('supplies').open ||
       el('offers').open ||
@@ -1003,6 +1080,7 @@ function bind() {
       return
     }
     if (e.code === 'KeyV' && !game.contract) return reelMenu()
+    if (e.code === 'KeyO' && !game.contract) return settingsMenu()
     if (e.code === 'Digit2') return el('duoMenu').click()
     if (e.code === 'KeyG' && !paused) {
       dispatch(true)
@@ -1582,6 +1660,10 @@ function hud() {
             : 'Walk to the marker',
     )
   }
+  if (game.waypoint && game.goal === game.waypoint) {
+    write('run', 'Waypoint')
+    write('task', game.waypoint.name)
+  }
   if (game.findBay) {
     write('run', game.heat ? 'Motor Works · Respray' : 'Motor Works')
     write(
@@ -1829,9 +1911,74 @@ function hud() {
 }
 let last = 0,
   acc = 0
+// Controllers act as a second keyboard. In menus they move the focus.
+function pollPads() {
+  const list = pads.list()
+  if (!list.length && !pads.active) return
+  const root = openMenu()
+  const splitScreen = duo.active && root?.id === 'duo' && duo.playing
+  for (const [n, pad] of list.entries()) {
+    const edges = pads.pressed(pad)
+    if (splitScreen) continue
+    for (const i of edges) {
+      if (root && i !== 9 && i !== 1) navigate(root, i)
+      else if (root && root.id !== 'menu') closeTop(root)
+      else if (!root || i === 9 || i === 1) {
+        const code = root ? 'Escape' : shortcuts[i]
+        if (code)
+          window.dispatchEvent(
+            new KeyboardEvent('keydown', { code, cancelable: true }),
+          )
+      }
+    }
+    if (n === 0 && edges.length) showPadLabels()
+  }
+  if (splitScreen) {
+    // One controller joins the keyboard as player two.
+    const offset = list.length > 1 ? 0 : 1
+    for (const i of [0, 1]) {
+      const pad = list[i - offset]
+      if (pad || pads.sent.has('duo' + i)) duo.pad(i, pad, pads)
+    }
+    return
+  }
+  const p = game.p
+  pads.drive(
+    'solo',
+    paused || root ? null : list[0],
+    keys,
+    !p.onFoot && !p.boat && !game.room,
+    press,
+  )
+}
+function closeTop(root) {
+  const close = root.querySelector(
+    '[data-close], [data-slot-action=close], [aria-label^=Close]',
+  )
+  if (close?.offsetParent) return close.click()
+  if (root.tagName !== 'DIALOG')
+    return window.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'Escape', cancelable: true }),
+    )
+  root.dispatchEvent(new Event('cancel', { cancelable: true }))
+}
+let padLabels = false
+function showPadLabels() {
+  if (padLabels) return
+  padLabels = true
+  for (const k of document.querySelectorAll('#hud kbd')) {
+    const text = labels[k.textContent.trim()]
+    if (text) k.textContent = text
+  }
+}
 function frame(t) {
   const dt = Math.max(0, Math.min(0.08, (t - last) / 1000))
+  if (!paused || (duo.active && duo.playing))
+    renderer.quality.sample((t - last) / 1000, settings.quality)
   last = t
+  pollPads()
+  if (!paused || duo.active) weather.update(dt)
+  sound.indoors = !!game.room
   if (duo.active) duo.frame(dt)
   else if (!paused) {
     acc += dt
@@ -1889,6 +2036,21 @@ loadCity()
       }
     }
     el('loading').remove()
+    // Browsers only allow audio after a gesture. Restore it on the first one.
+    if (settings.sound) {
+      const wake = (e) => {
+        window.removeEventListener('keydown', wake)
+        window.removeEventListener('pointerdown', wake)
+        if (
+          !sound.enabled &&
+          e.code !== 'KeyM' &&
+          !e.target.closest?.('#audio')
+        )
+          toggleSound()
+      }
+      window.addEventListener('keydown', wake)
+      window.addEventListener('pointerdown', wake)
+    }
     requestAnimationFrame(frame)
   })
   .catch((err) => {
