@@ -249,6 +249,11 @@ class City {
       hidden,
     )
     this.signs.draw(g, view, time)
+    // Whole blocks of lamps reach past the frame. Draw only what shows.
+    const shine = (u, v, r, color, strength) => {
+      if (Math.abs(u - x) < w / 2 + r + 2 && Math.abs(v - y) < h / 2 + r + 2)
+        glow(g, u, v, r, color, strength)
+    }
     each((i, j, X, Y) => {
       const n = this.index(i, j),
         colors = lightPairs[n]
@@ -257,23 +262,23 @@ class City {
         const d = k % 2 ? -1 : 1,
           u = X + d * RX,
           v = Y + RY + 21 + k * 133
-        glow(g, u, v, 236, colors[k % 2], 0.135)
-        glow(g, u, v, 74, colors[k % 2], 0.105)
+        shine(u, v, 236, colors[k % 2], 0.135)
+        shine(u, v, 74, colors[k % 2], 0.105)
         const a = X + 164 + k * 242,
           b = Y + d * RY
-        glow(g, a, b, 175, colors[(k + 1) % 2], 0.105)
-        glow(g, a, b, 45, colors[(k + 1) % 2], 0.22)
+        shine(a, b, 175, colors[(k + 1) % 2], 0.105)
+        shine(a, b, 45, colors[(k + 1) % 2], 0.22)
       }
-      glow(g, X, Y, 238, colors[0], 0.075)
+      shine(X, Y, 238, colors[0], 0.075)
       for (let d of [-1, 1]) {
         for (let k = 0; k < 4; k++) {
           const a = X + 172 + k * 278,
             b = Y + d * (RY + 10)
           const light = k % 2 ? '#ffb05d' : '#c3dfff'
-          glow(g, a, b, 76, light, 0.105)
+          shine(a, b, 76, light, 0.105)
           box(g, a - 1.6, b - 4, 3.2, 9, '#171725')
-          glow(g, a, b, 15, light, 0.58)
-          glow(g, a, b, 4, '#ffffe4')
+          shine(a, b, 15, light, 0.58)
+          shine(a, b, 4, '#ffffe4')
         }
       }
       for (let k = 0; k < 4; k++) {
@@ -281,15 +286,15 @@ class City {
           f = k > 1 ? -1 : 1
         const u = X + d * (RX + 7),
           v = Y + f * (RY + 7)
-        glow(g, u, v, 96, colors[k % 2], 0.28)
-        glow(g, u, v, 22, '#ffb764', 0.6)
-        glow(g, u, v, 5, '#fffce7')
+        shine(u, v, 96, colors[k % 2], 0.28)
+        shine(u, v, 22, '#ffb764', 0.6)
+        shine(u, v, 5, '#fffce7')
         const red = verticalRed(time, i, j) === (d === f)
         const color = red ? '#ff3b19' : '#22ffb3'
         const tx = u - d * 14,
           ty = v - f * 16
         box(g, tx - 3, ty - 4, 6, 9, '#0c0d15', 1.2)
-        glow(g, tx, ty, 13, color, 0.65)
+        shine(tx, ty, 13, color, 0.65)
         box(g, tx - 1.6, ty - 1.6, 3.2, 3.2, color, 1)
       }
     })

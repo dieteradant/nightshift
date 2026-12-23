@@ -843,6 +843,11 @@ export function driveSegment(
       free = blocksCurve(turn, car) ? 0 : Math.min(free, exitRoom(turn, car))
   }
   for (const other of cars) {
+    // Away from a junction only neighbors and passing cars matter. Most
+    // pairs end here, so look at the distance before anything else.
+    const far =
+      Math.abs(other.x - c.x) > 148 || Math.abs(other.y - c.y) > 148
+    if (far && !approaching && !other.bypass) continue
     if (other === c || other.parked || !!other.deck !== !!c.deck) continue
     if (other.bypass) room = Math.min(room, opposingRoom(c, other))
     if (approaching) {
@@ -874,7 +879,7 @@ export function driveSegment(
       if (other.segment === turn.next && other.d === turn.d)
         free = Math.min(free, exitRoom(turn, other))
     }
-    if (Math.abs(other.x - c.x) > 148 || Math.abs(other.y - c.y) > 148) continue
+    if (far) continue
     // A tangent misses queues around a sharp bend. Measure along the
     // planned lane, including any arc already traveled by either car.
     const lead = other.turn?.distance || 0

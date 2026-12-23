@@ -1,6 +1,10 @@
 import { crowdLoop } from './crowds.js'
 import { W, H, RY } from './broadway.js'
 import { walkers, walkerSize } from './walkers.js'
+// Sidewalks are handed over a block at a time, mostly beyond the frame.
+const inView = (view, x, y, reach) =>
+  Math.abs(x - view.x) < view.w / 2 + reach &&
+  Math.abs(y - view.y) < view.h / 2 + reach
 // Seven photographed poses per person, aligned to face up in the sheet.
 function makeWalkers(photo) {
   const poses = document.createElement('canvas')
@@ -95,7 +99,7 @@ export class Footpaths {
       g.restore()
     }
   }
-  pavement(g, x, y, ax, ay, bx, by, length, plaza) {
+  pavement(g, view, x, y, ax, ay, bx, by, length, plaza) {
     g.save()
     g.transform(ax, ay, bx, by, x, y)
     const count = Math.ceil(length / 295)
@@ -105,6 +109,7 @@ export class Footpaths {
     g.globalAlpha = 1
     // Cast-iron posts and grates separate people from the vehicle lanes.
     for (let u = 10; u < length - 5; u += 28) {
+      if (!inView(view, x + ax * u, y + ay * u, 40)) continue
       g.fillStyle = '#090c15bd'
       g.fillRect(u, 2, 2.6, 5)
       g.fillStyle = '#c9ac85'
@@ -161,10 +166,11 @@ export class Footpaths {
             g.restore()
           }
         }
-        this.person(g, x, y, angle, distance, id, scale)
+        if (inView(view, x, y, 40))
+          this.person(g, x, y, angle, distance, id, scale)
         if (hit) g.globalAlpha = 1
       },
-      parkOnly ? null : (...args) => this.pavement(g, ...args),
+      parkOnly ? null : (...args) => this.pavement(g, view, ...args),
       parkOnly,
       crosswalks,
     )
