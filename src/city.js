@@ -5,7 +5,7 @@ import { Billboards } from './billboards.js'
 import { verticalRed } from './broadway.js'
 import { Footpaths } from './footpaths.js'
 import { Roads } from './roads.js'
-import { files, photoFile } from './samples.js'
+import { files, openingFiles, parkFiles, photoFile } from './samples.js'
 import { W, H, RX, RY, COLS, ROWS } from './game.js'
 
 export const TAU = Math.PI * 2
@@ -82,15 +82,25 @@ export async function loadCity() {
   const embedded = JSON.parse(
     document.getElementById('aerials')?.textContent || 'null',
   )
-  const photos = await Promise.all(
-    files.map(async (name, i) => {
-      const img = new Image()
-      img.src = embedded?.[i] || './' + __TEXTURE_PACK__ + '/' + photoFile(name)
-      await img.decode()
-      return [name, img]
-    }),
-  )
-  return new City(Object.fromEntries(photos))
+  const photos = {}
+  const load = (names) =>
+    Promise.all(
+      names.map(async (name) => {
+        const img = new Image()
+        img.src =
+          embedded?.[files.indexOf(name)] ||
+          './' + __TEXTURE_PACK__ + '/' + photoFile(name)
+        await img.decode()
+        photos[name] = img
+      }),
+    )
+  await load(openingFiles)
+  const city = new City(photos)
+  // Central Park follows once the streets are up. Until then its ground is
+  // a plain color. Shifts that resume there wait for this.
+  city.parkland = load(parkFiles)
+  city.parkland.catch((err) => console.error(err))
+  return city
 }
 const lightPairs = [
   ['#5b87ff', '#ff8854'],

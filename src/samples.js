@@ -9,9 +9,11 @@ export const streets = {
   42: [540, 20, 270, 590],
 }
 export const photoFile = (name) => name + (name === 'walkers' ? '.png' : '.jpg')
+// Lawns, rocks and paths. Nothing outside Central Park uses these.
+export const parkFiles = Array.from({ length: 5 }, (_, i) => 'park' + i)
 export const files = [
   'walkers',
-  ...Array.from({ length: 5 }, (_, i) => 'park' + i),
+  ...parkFiles,
   'billboards',
   'plazas',
   'facades',
@@ -20,6 +22,10 @@ export const files = [
   ...Array.from({ length: 14 }, (_, i) => String(i)),
   ...Object.keys(streets).map((n) => 'street' + n),
 ]
+
+// Needed before the first frame. The page asks for them while the scripts
+// are still on their way.
+export const openingFiles = files.filter((name) => !parkFiles.includes(name))
 
 // Native 4K crops from the two Times Square keyframes. The angle corrects
 // the heading of each actual vehicle before it is turned by the simulation.
