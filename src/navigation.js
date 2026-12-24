@@ -2,6 +2,39 @@ import { firstRow, parkSouth } from './broadway.js'
 import { parkRoads } from './park.js'
 import { W, H, broadwayPoint, north, south } from './broadway.js'
 
+// All-pairs distances and first hops. Every street runs both ways, so the
+// distances are symmetric: relax each pair once and store both directions.
+// This runs while the page loads, hence the flat rows and the early exit.
+// Among equally short routes it keeps the first one found.
+export function shortestPaths(count, edges) {
+  const cost = Array.from({ length: count }, (_, i) =>
+    new Float64Array(count).fill(Infinity).fill(0, i, i + 1),
+  )
+  const next = Array.from({ length: count }, () =>
+    Uint16Array.from({ length: count }, (_, j) => j),
+  )
+  for (const { a, b, length } of edges) cost[a][b] = cost[b][a] = length
+  for (let k = 0; k < count; k++) {
+    const through = cost[k]
+    for (let i = 0; i < count; i++) {
+      const lead = through[i]
+      if (i === k || lead === Infinity) continue
+      const row = cost[i],
+        hops = next[i],
+        hop = hops[k]
+      for (let j = 0; j < i; j++) {
+        const d = lead + through[j]
+        if (d < row[j]) {
+          row[j] = cost[j][i] = d
+          hops[j] = hop
+          next[j][i] = next[j][k]
+        }
+      }
+    }
+  }
+  return { cost, next }
+}
+
 // Avenues and the two Broadway approaches are split at every cross street.
 // Cache shortest paths between junctions, then attach live positions to the
 // street segments they occupy. Patrols and the HUD share this graph.
@@ -68,26 +101,21 @@ export function network(cols, rows) {
       last = v
     }
   }
-  const cost = nodes.map((_, i) =>
-    nodes.map((_, j) => (i === j ? 0 : Infinity)),
-  )
-  const next = nodes.map(() => nodes.map((_, j) => j))
-  for (const { a, b, length } of edges) cost[a][b] = cost[b][a] = length
-  for (let k = 0; k < nodes.length; k++)
-    for (let i = 0; i < nodes.length; i++)
-      for (let j = 0; j < nodes.length; j++) {
-        const d = cost[i][k] + cost[k][j]
-        if (d < cost[i][j]) {
-          cost[i][j] = d
-          next[i][j] = next[i][k]
-        }
-      }
+  const { cost, next } = shortestPaths(nodes.length, edges)
   const adjacent = (p) => {
     let closest = Infinity,
       pair
     for (const e of edges) {
       const a = nodes[e.a],
         b = nodes[e.b]
+      // Skip streets whose bounding box is already farther than the best.
+      if (
+        Math.min(a.x, b.x) - p.x > closest ||
+        p.x - Math.max(a.x, b.x) > closest ||
+        Math.min(a.y, b.y) - p.y > closest ||
+        p.y - Math.max(a.y, b.y) > closest
+      )
+        continue
       const dx = b.x - a.x,
         dy = b.y - a.y
       const t = Math.max(

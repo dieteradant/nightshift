@@ -247,6 +247,27 @@ export function constrain(p, radius = 11, halfLength = 25) {
     !hardscape(p, radius, halfLength)
   )
 }
+// Distance to the closest car ahead in the same lane. This runs for every
+// grid car on every step, so read each axis by name: a computed property
+// in a loop this hot costs several times as much.
+function gapAhead(c, cleared) {
+  const { lane, d } = c
+  let best = Infinity
+  if (c.vertical) {
+    const y = c.y
+    for (const other of lane) {
+      const delta = (other.y - y) * d
+      if (delta > 0 && delta < best && !(cleared && other.corner)) best = delta
+    }
+  } else {
+    const x = c.x
+    for (const other of lane) {
+      const delta = (other.x - x) * d
+      if (delta > 0 && delta < best && !(cleared && other.corner)) best = delta
+    }
+  }
+  return best
+}
 const jobs = [
   [
     ['B', 3.45],
@@ -1499,12 +1520,9 @@ export class Game {
           broadway = broadwayStop(this, c)
           target = Math.min(target, Math.sqrt(360 * broadway))
         }
-        for (const other of c.lane) {
-          if (other.corner && stopAt < 0) continue
-          const delta = (other[axis] - c[axis]) * c.d
-          if (delta > 0 && delta < 102)
-            target = Math.min(target, Math.max(0, (delta - 53) * 2.6))
-        }
+        const ahead = gapAhead(c, stopAt < 0)
+        if (ahead < 102)
+          target = Math.min(target, Math.max(0, (ahead - 53) * 2.6))
         for (const p of drivers) {
           const ahead = (p[axis] - c[axis]) * c.d
           if (
@@ -1600,6 +1618,8 @@ export class Game {
   }
   trafficContact(c) {
     const p = this.p
+    // Nearly every car is nowhere near. Rule those out before anything else.
+    if (Math.abs(c.x - p.x) > 44 || Math.abs(c.y - p.y) > 44) return
     if (
       p.boat ||
       p.onFoot ||

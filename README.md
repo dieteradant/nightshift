@@ -701,7 +701,7 @@ Sixteen 3D displays around Times Square cycle through seven animated designs. Ea
 
 ## Develop
 
-[GitHub Pages](https://dieteradant.github.io/nightshift/) updates automatically from `main` via the [Pages workflow](.github/workflows/pages.yml). It builds the game with relative asset paths and excludes local aerial textures.
+[GitHub Pages](https://dieteradant.github.io/nightshift/) updates automatically from `main` via the [Pages workflow](.github/workflows/pages.yml). It builds the game with relative asset paths and excludes local aerial textures. Pull requests run the tests and the build through the [Test workflow](.github/workflows/test.yml).
 
 ```sh
 npm test
