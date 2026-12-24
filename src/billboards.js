@@ -60,9 +60,47 @@ export function playback(time, out) {
   }
 }
 
-// Bake the wide pool of light and a broken, vertically mirrored reflection
-// for each frame once. The same roughness field stays fixed on the pavement.
+// The same roughness field stays fixed on the pavement for every frame, so
+// work it out once: the screen texel each point mirrors, and how strongly
+// it catches the wide pool of light and the broken reflection.
+const glossWidth = 160,
+  glossHeight = 144
+export function roughness() {
+  const size = glossWidth * glossHeight
+  const texel = new Uint16Array(size),
+    pool = new Float64Array(size),
+    streak = new Float64Array(size)
+  const rand = random(815)
+  for (let y = 0; y < glossHeight; y++) {
+    const v = y / glossHeight
+    const jitter = (rand() - 0.5) * (1 + 5 * v)
+    const fade = (1 - v) ** 1.35
+    const band = 0.42 + 0.58 * rand()
+    for (let x = 0; x < glossWidth; x++) {
+      const u = (x / glossWidth - 0.5) * 2
+      const sx = Math.max(
+        0,
+        Math.min(
+          31,
+          Math.floor(16 + u * (24 - 5 * v) + jitter + rand() * 2 - 1),
+        ),
+      )
+      const sy = Math.max(0, Math.min(11, Math.floor(12 - 14 * v + rand() * 2)))
+      const q = y * glossWidth + x
+      texel[q] = (sy * 32 + sx) * 4
+      pool[q] = fade * (1 - u * u) ** 3
+      streak[q] =
+        Math.exp(-5 * u * u) *
+        band *
+        (0.37 + rand() ** 3 * 1.13) *
+        Math.sin(Math.PI * v) ** 0.8
+    }
+  }
+  return { texel, pool, streak }
+}
+// Bake the pool of light and the mirrored reflection for each frame once.
 function reflections(sheet) {
+  const { texel, pool, streak } = roughness()
   const sample = document.createElement('canvas')
   sample.width = 32
   sample.height = 12
@@ -85,44 +123,18 @@ function reflections(sheet) {
     for (let p = 0; p < pixels.length; p += 4)
       for (let k = 0; k < 3; k++)
         light[k] += pixels[p + k] ** 2 / (32 * 12 * 255)
-    const rand = random(815)
     const canvas = document.createElement('canvas')
-    const w = (canvas.width = 160),
-      h = (canvas.height = 144)
+    canvas.width = glossWidth
+    canvas.height = glossHeight
     const ctx = canvas.getContext('2d')
-    const image = ctx.createImageData(w, h)
-    for (let y = 0; y < h; y++) {
-      const v = y / h
-      const jitter = (rand() - 0.5) * (1 + 5 * v)
-      const fade = (1 - v) ** 1.35
-      const band = 0.42 + 0.58 * rand()
-      for (let x = 0; x < w; x++) {
-        const u = (x / w - 0.5) * 2
-        const sx = Math.max(
-          0,
-          Math.min(
-            31,
-            Math.floor(16 + u * (24 - 5 * v) + jitter + rand() * 2 - 1),
-          ),
-        )
-        const sy = Math.max(
-          0,
-          Math.min(11, Math.floor(12 - 14 * v + rand() * 2)),
-        )
-        const p = (sy * 32 + sx) * 4
-        const pool = fade * (1 - u * u) ** 3
-        const streak =
-          Math.exp(-5 * u * u) *
-          band *
-          (0.37 + rand() ** 3 * 1.13) *
-          Math.sin(Math.PI * v) ** 0.8
-        const q = (y * w + x) * 4
-        for (let k = 0; k < 3; k++) {
-          image.data[q + k] =
-            pool * light[k] * 0.63 + streak * (pixels[p + k] ** 2 / 255) * 0.46
-        }
-        image.data[q + 3] = 255
-      }
+    const image = ctx.createImageData(glossWidth, glossHeight)
+    for (let q = 0; q < texel.length; q++) {
+      const p = texel[q]
+      for (let k = 0; k < 3; k++)
+        image.data[q * 4 + k] =
+          pool[q] * light[k] * 0.63 +
+          streak[q] * (pixels[p + k] ** 2 / 255) * 0.46
+      image.data[q * 4 + 3] = 255
     }
     ctx.putImageData(image, 0, 0)
     return canvas
