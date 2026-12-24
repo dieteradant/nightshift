@@ -166,22 +166,27 @@ function buildField() {
       }
     }
   }
-  for (const d of [1, -1]) {
-    const neighbors = [d, d * cols, d * cols - 1, d * cols + 1]
-    for (
-      let i = d === 1 ? cols + 1 : shore.length - cols - 2;
-      i >= cols + 1 && i < shore.length - cols - 1;
-      i += d
-    )
-      for (const delta of neighbors) {
-        const distance =
-          shore[i - delta] +
-          (Math.abs(delta) === 1 || Math.abs(delta) === cols ? 1 : 1.414)
-        if (distance < shore[i]) {
-          shore[i] = distance
-          level[i] = level[i - delta]
-        }
-      }
+  // Take a neighbor's distance to the shore when stepping from it is shorter.
+  const spread = (i, from, step) => {
+    const distance = shore[from] + step
+    if (distance < shore[i]) {
+      shore[i] = distance
+      level[i] = level[from]
+    }
+  }
+  const first = cols + 1,
+    last = shore.length - cols - 2
+  for (let i = first; i <= last; i++) {
+    spread(i, i - 1, 1)
+    spread(i, i - cols, 1)
+    spread(i, i - cols + 1, 1.414)
+    spread(i, i - cols - 1, 1.414)
+  }
+  for (let i = last; i >= first; i--) {
+    spread(i, i + 1, 1)
+    spread(i, i + cols, 1)
+    spread(i, i + cols + 1, 1.414)
+    spread(i, i + cols - 1, 1.414)
   }
   for (const h of hills) {
     for (
@@ -223,8 +228,9 @@ function buildField() {
         (heights[k] + rolls) * smooth((shore[k] - 1) / 21) * smooth(edge / 156)
     }
   // Smooth the rim where shore and perimeter slopes meet.
+  const copy = new Float32Array(heights.length)
   for (let n = 0; n < 3; n++) {
-    const copy = heights.slice()
+    copy.set(heights)
     for (let k = cols + 1; k < copy.length - cols - 1; k++)
       heights[k] =
         (4 * copy[k] +
