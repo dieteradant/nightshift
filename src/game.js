@@ -118,6 +118,7 @@ import { openRoom, stepRoom } from './inside.js'
 import { ignite, tickFires, stopWreck } from './fire.js'
 import { signalBlocker } from './bypass.js'
 import { stream, driveSegment, crossingSiren, lane } from './avenues.js'
+import { StreetTable } from './street-table.js'
 import {
   nearbyCar,
   clearance,
@@ -268,6 +269,7 @@ function gapAhead(c, cleared) {
   }
   return best
 }
+const streetTable = new StreetTable()
 const jobs = [
   [
     ['B', 3.45],
@@ -1334,7 +1336,13 @@ export class Game {
     if (this.clash)
       for (const o of this.clash.actors)
         if (o.health) pedestrians.push({ ...o, onFoot: true })
+    // Street cars come up in the same order here as in the table. Refresh
+    // each row once its car has finished moving.
+    const table = streetTable.fill(streetCars)
+    let row = -1
     for (const c of this.traffic) {
+      if (row >= 0) table.refresh(row)
+      if (c === streetCars[row + 1]) row++
       if (c === this.disabledTraffic) continue
       if (c.highBeamUntil) {
         const left = c.highBeamUntil - this.clock
@@ -1444,6 +1452,7 @@ export class Game {
           limit,
           second,
           this.runners,
+          table,
         )
         if (c.queued?.driver) signalBlocker(this, c, streetCars)
         if (c.localBus) checkStop(c)

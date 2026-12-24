@@ -726,6 +726,7 @@ const acceleration = 63,
   brake = 145,
   comfortBrake = 125,
   turnBrake = 110
+const relevant = []
 export function driveSegment(
   c,
   dt,
@@ -739,6 +740,7 @@ export function driveSegment(
   yieldSpeed = Infinity,
   peer = null,
   runners,
+  table = null,
 ) {
   if (
     c.parked &&
@@ -842,9 +844,11 @@ export function driveSegment(
     if (approaching && free > 0)
       free = blocksCurve(turn, car) ? 0 : Math.min(free, exitRoom(turn, car))
   }
-  for (const other of cars) {
-    // Away from a junction only neighbors and passing cars matter. Most
-    // pairs end here, so look at the distance before anything else.
+  const others = table
+    ? table.relevant(c.x, c.y, approaching ? turn : null, relevant)
+    : cars
+  for (const other of others) {
+    // Away from a junction only neighbors and passing cars matter.
     const far =
       Math.abs(other.x - c.x) > 148 || Math.abs(other.y - c.y) > 148
     if (far && !approaching && !other.bypass) continue
