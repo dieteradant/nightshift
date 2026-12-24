@@ -8,6 +8,26 @@ export const streets = {
   41: [540, 200, 270, 220],
   42: [540, 20, 270, 590],
 }
+// The part of each 2560x1440 block photo that the city draws, as left, top,
+// width and height. The files in public/art hold only this part. Everything
+// is a multiple of 16, so cropping never cuts through a JPEG block. Local
+// aerial frames stay whole.
+export const blockCrops = [
+  [128, 0, 2336, 736],
+  [176, 0, 2352, 768],
+  [128, 0, 2400, 768],
+  [96, 0, 2464, 928],
+  [144, 0, 2384, 1008],
+  [560, 48, 1664, 1056],
+  [224, 96, 2336, 1056],
+  [608, 192, 1952, 1040],
+  [576, 192, 1984, 1088],
+  [0, 192, 2560, 1072],
+  [448, 96, 2112, 1184],
+  [0, 224, 2416, 928],
+  [0, 0, 2352, 1104],
+  [0, 0, 2288, 1104],
+]
 export const photoFile = (name) => name + (name === 'walkers' ? '.png' : '.jpg')
 // Lawns, rocks and paths. Nothing outside Central Park uses these.
 export const parkFiles = Array.from({ length: 5 }, (_, i) => 'park' + i)
