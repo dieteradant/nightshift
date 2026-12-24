@@ -5,7 +5,7 @@ import { Billboards } from './billboards.js'
 import { verticalRed } from './broadway.js'
 import { Footpaths } from './footpaths.js'
 import { Roads } from './roads.js'
-import { files, photoFile } from './samples.js'
+import { blockCrops, files, photoFile } from './samples.js'
 import { W, H, RX, RY, COLS, ROWS } from './game.js'
 
 export const TAU = Math.PI * 2
@@ -78,6 +78,12 @@ const crops = [
   [226, 303, 0, 216],
   [220, 289, 0, 215],
 ]
+// Draw from a block photo in the coordinates of its full frame.
+const cropped = __TEXTURE_PACK__ === 'art'
+function photo(g, photos, n, x, y, ...rest) {
+  const [left, top] = cropped ? blockCrops[n] : [0, 0]
+  g.drawImage(photos[n], x - left, y - top, ...rest)
+}
 export async function loadCity() {
   const embedded = JSON.parse(
     document.getElementById('aerials')?.textContent || 'null',
@@ -108,7 +114,7 @@ const lightPairs = [
   ['#9966ff', '#ff2bac'],
   ['#fc425c', '#56bcfe'],
 ]
-class City {
+export class City {
   constructor(photos) {
     this.photos = photos
     this.signs = new Billboards(photos.billboards)
@@ -133,13 +139,14 @@ class City {
         [319, 391, 62, 384],
         [339, 409, 57, 412],
       ][base - 5]
-      const img = this.photos[base]
       g.save()
       g.translate(x, y)
       g.rotate(Math.PI)
       const draw = (u, v, target, width) =>
-        g.drawImage(
-          img,
+        photo(
+          g,
+          this.photos,
+          base,
           (800 - v) * 3.2,
           (450 - bottom) * 3.2,
           (v - u) * 3.2,
@@ -153,8 +160,10 @@ class City {
       if (extra > 0 && base !== 5) {
         // The narrow edge beyond the camera sweep uses a roof, never a
         // repeated strip of the recorded Broadway traffic.
-        g.drawImage(
-          this.photos[4],
+        photo(
+          g,
+          this.photos,
+          4,
           350,
           170,
           extra * 2,
@@ -168,8 +177,10 @@ class City {
       if (base === 5) {
         // Continue the roof to the western frame edge and keep the pink
         // storefront at the southern tip of the wedge visible.
-        g.drawImage(
-          this.photos[4],
+        photo(
+          g,
+          this.photos,
+          4,
           825,
           130,
           515,
@@ -199,8 +210,10 @@ class City {
       const sx = wide ? Math.max(0, l - (roofs && n === 4 ? 137 : 244)) : r
       const sw = wide ? l - sx : Math.min(512 - r, 164)
       const dx = x + (wide ? -w - RX : RX)
-      g.drawImage(
-        this.photos[n],
+      photo(
+        g,
+        this.photos,
+        n,
         sx * 5,
         top * 5,
         sw * 5,

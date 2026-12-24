@@ -2,10 +2,10 @@
 // share the game's UVs but take no pixels or colors from local media.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
-import { files, photoFile, streets, fleet } from '../src/samples.js'
+import { blockCrops, files, photoFile, streets, fleet } from '../src/samples.js'
 import { wallNames } from '../src/facades.js'
 
-function paint({ name, seed, streets, fleet, walls }) {
+function paint({ name, seed, streets, fleet, walls, crop }) {
   const rand = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const pick = (a) => a[Math.floor(rand() * a.length)]
@@ -250,6 +250,14 @@ function paint({ name, seed, streets, fleet, walls }) {
       }
     grain(120000)
   }
+  // Keep only what the game draws. The grain above still covers the full
+  // frame, so the crop never changes the pixels that remain.
+  if (crop) {
+    const [x, y, w, h] = crop
+    const kept = g.getImageData(x, y, w, h)
+    start(w, h)
+    g.putImageData(kept, 0, 0)
+  }
   return canvas
     .toDataURL(name === 'walkers' ? 'image/png' : 'image/jpeg', 0.86)
     .split(',')[1]
@@ -265,6 +273,7 @@ try {
       streets,
       fleet,
       walls: wallNames.length,
+      crop: blockCrops[name],
     })
     writeFileSync('public/art/' + photoFile(name), Buffer.from(bytes, 'base64'))
   }
