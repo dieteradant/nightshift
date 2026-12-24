@@ -5,8 +5,9 @@ import { Billboards } from './billboards.js'
 import { verticalRed } from './broadway.js'
 import { Footpaths } from './footpaths.js'
 import { Roads } from './roads.js'
-import { blockCrops, files, photoFile } from './samples.js'
+import { files, photoFile } from './samples.js'
 import { W, H, RX, RY, COLS, ROWS } from './game.js'
+import { blockCrops } from './samples.js'
 
 export const TAU = Math.PI * 2
 export function surface(w, h, scale = 1) {
@@ -78,12 +79,6 @@ const crops = [
   [226, 303, 0, 216],
   [220, 289, 0, 215],
 ]
-// Draw from a block photo in the coordinates of its full frame.
-const cropped = __TEXTURE_PACK__ === 'art'
-function photo(g, photos, n, x, y, ...rest) {
-  const [left, top] = cropped ? blockCrops[n] : [0, 0]
-  g.drawImage(photos[n], x - left, y - top, ...rest)
-}
 export async function loadCity() {
   const embedded = JSON.parse(
     document.getElementById('aerials')?.textContent || 'null',
@@ -114,6 +109,12 @@ const lightPairs = [
   ['#9966ff', '#ff2bac'],
   ['#fc425c', '#56bcfe'],
 ]
+// Draw from a block photo in the coordinates of its full frame.
+const cropped = __TEXTURE_PACK__ === 'art'
+function photo(g, photos, n, x, y, ...rest) {
+  const [left, top] = cropped ? blockCrops[n] : [0, 0]
+  g.drawImage(photos[n], x - left, y - top, ...rest)
+}
 export class City {
   constructor(photos) {
     this.photos = photos
