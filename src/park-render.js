@@ -193,7 +193,13 @@ export class ParkScene {
     for (let i = 0; i < 5; i++) {
       const y0 = parkTop + tile * i
       if (y0 > y + h / 2 || y0 + tile < y - h / 2) continue
-      g.drawImage(this.photos['park' + i], W, y0, W * 3, tile + 1)
+      const ground = this.photos['park' + i]
+      if (ground) g.drawImage(ground, W, y0, W * 3, tile + 1)
+      else {
+        // Still downloading. Hold the average color of the photographs.
+        g.fillStyle = '#26493e'
+        g.fillRect(W, y0, W * 3, tile + 1)
+      }
     }
     g.fillStyle = '#09281dc1'
     g.fillRect(x - w / 2, y - h / 2, w, h)
@@ -274,6 +280,7 @@ export class ParkScene {
       g.drawImage(this.light, h.x - h.rx, h.y - h.ry, 2 * h.rx, 2 * h.ry)
     }
     if (
+      this.photos.park4 &&
       Math.abs(x - tavern.x) < w / 2 + 285 &&
       Math.abs(y - tavern.y) < h / 2 + 355
     )

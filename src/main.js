@@ -134,7 +134,7 @@ import {
 import { board } from './inside.js'
 import { elevation } from './terrain.js'
 import { inPark, parkLocation, parkStops } from './park.js'
-import { parkBottom } from './broadway.js'
+import { H, parkBottom } from './broadway.js'
 import { onBroadway } from './broadway.js'
 import './style.css'
 import { Game, constrain, dist, local, street, streets, route } from './game.js'
@@ -2022,11 +2022,14 @@ function frame(t) {
   }
   requestAnimationFrame(frame)
 }
+// Close enough for the park to show in the first frame.
+const nearPark = (p) => p?.y < parkBottom + 2 * H
 loadCity()
-  .then((city) => {
+  .then(async (city) => {
     renderer = new Renderer(el('city'), city)
-    bind()
     const saved = saves.read()
+    if (nearPark(saved?.game?.p)) await city.parkland
+    bind()
     if (saved && !saved.invalid) restore(saved)
     else {
       start()

@@ -22,6 +22,8 @@ const photos = files.map((i) =>
 )
 const license = read('dist/FONT-LICENSES.txt')
 const html = read('dist/index.html')
+  // The textures are embedded below, so there is nothing to fetch ahead.
+  .replace(/\s*<link rel="preload" as="image"[^>]*>/g, '')
   .replace(/<link rel="stylesheet" crossorigin href="([^"]+)">/, (_, path) => {
     const css = read('dist' + path).replace(
       /url\((\/assets\/[^)]+\.woff2?)\)/g,
